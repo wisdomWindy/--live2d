@@ -1,0 +1,125 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "yunguo_03.moc3",
+    "Textures": [
+      "yunguo_03.2048/texture_00.png"
+    ],
+    "DisplayInfo": "yunguo_03.cdi3.json",
+    "Expressions": [
+      {
+        "Name": "expr_normal",
+        "File": "expressions/expr_normal.exp3.json"
+      },
+      {
+        "Name": "expr_blink",
+        "File": "expressions/expr_blink.exp3.json"
+      },
+      {
+        "Name": "expr_smile",
+        "File": "expressions/expr_smile.exp3.json"
+      },
+      {
+        "Name": "expr_surprised",
+        "File": "expressions/expr_surprised.exp3.json"
+      },
+      {
+        "Name": "expr_shy",
+        "File": "expressions/expr_shy.exp3.json"
+      }
+    ],
+    "Motions": {
+      "Idle": [
+        {
+          "File": "motions/idle.motion3.json",
+          "FadeInTime": 0.4,
+          "FadeOutTime": 0.4
+        }
+      ],
+      "TapBody": [
+        {
+          "File": "motions/tap_body.motion3.json",
+          "FadeInTime": 0.2,
+          "FadeOutTime": 0.2
+        }
+      ],
+      "ShakeHead": [
+        {
+          "File": "motions/shake_head.motion3.json",
+          "FadeInTime": 0.2,
+          "FadeOutTime": 0.2
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Name": "Face",
+      "Ids": [
+        "ParamAngleX",
+        "ParamAngleY",
+        "ParamAngleZ"
+      ]
+    },
+    {
+      "Name": "EyeL",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeLSmile",
+        "ParamEyeBallX",
+        "ParamEyeBallY"
+      ]
+    },
+    {
+      "Name": "EyeR",
+      "Ids": [
+        "ParamEyeROpen",
+        "ParamEyeRSmile",
+        "ParamEyeBallX",
+        "ParamEyeBallY"
+      ]
+    },
+    {
+      "Name": "Brow",
+      "Ids": [
+        "ParamBrowLY",
+        "ParamBrowRY",
+        "ParamBrowLAngle",
+        "ParamBrowRAngle"
+      ]
+    },
+    {
+      "Name": "Mouth",
+      "Ids": [
+        "ParamMouthOpenY",
+        "ParamMouthForm"
+      ]
+    },
+    {
+      "Name": "Body",
+      "Ids": [
+        "ParamBodyAngleX",
+        "ParamBodyAngleY",
+        "ParamBodyAngleZ",
+        "ParamBreath",
+        "ParamCheek"
+      ]
+    }
+  ],
+  "HitAreas": [
+    {
+      "Id": "HitAreaHead",
+      "Name": "Head"
+    },
+    {
+      "Id": "HitAreaBody",
+      "Name": "Body"
+    }
+  ],
+  "Layout": {
+    "CenterX": 0.0,
+    "CenterY": 0.0,
+    "Width": 1.4,
+    "Height": 1.6
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "Version": 3,
+  "Meta": {
+    "Duration": 2.0,
+    "Fps": 30.0,
+    "Loop": false,
+    "AreBeziersRestricted": false,
+    "CurveCount": 1,
+    "TotalSegmentCount": 7,
+    "TotalPointCount": 9,
+    "UserDataCount": 0,
+    "TotalUserDataSize": 0
+  },
+  "Curves": [
+    {
+      "Target": "Parameter",
+      "Id": "ParamAngleZ",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.4,
+        0,
+        8,
+        0.8,
+        -8,
+        0,
+        1.2,
+        8,
+        0,
+        1.6,
+        -6,
+        0,
+        2.0,
+        0
+      ]
+    }
+  ]
+}

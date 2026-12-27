@@ -8,7 +8,7 @@
 
 | 角色 | 目录 | 当前内容 | 状态 |
 |---|---|---|---|
-| 云果（橘红毛绒小熊猫 / 种植家） | [`models/yunguo/`](models/yunguo/) | 官方风 v2 基础立绘 + 4 套换装 + 配饰图鉴；5 套分层 PSD / `.cmo3`；VTS 基础版模型包（`.moc3`、2048 图集、5 表情、3 动作、17 张 Item 挂件）；4 分 37 秒说明视频（云果音色配音） | 导出链路已打通；参数→变形器关键帧绑定、物理、01–04 moc3 待补齐 |
+| 云果（橘红毛绒小熊猫 / 种植家） | [`models/yunguo/`](models/yunguo/) | 官方风 v2 基础立绘 + 4 套换装 + 配饰图鉴；5 套分层 PSD / `.cmo3`；VTS 全套模型包（基础版 + 01 竹露园丁 / 02 苹果祭 / 03 炉边暖冬 / 04 星露夜话，共 5 套 `moc3`、各自 2048 图集、5 表情、3 动作、17 张 Item 挂件，打包为 `VTS模型包_全套.zip`）；4 分 37 秒说明视频（云果音色配音） | 导出链路已打通；5 套造型均可载入 VTS；参数→变形器关键帧绑定与物理待补齐 |
 
 ## 目录结构约定（新增角色时沿用）
 
@@ -34,6 +34,7 @@ models/<角色>/
 
 ## 云果模型快速入口
 
-- VTS 模型入口：`models/yunguo/model/vts/yunguo/yunguo.model3.json`
+- VTS 模型入口（5 套）：`models/yunguo/model/vts/yunguo/yunguo.model3.json`（基础版）、`models/yunguo/model/vts/yunguo_01/yunguo_01.model3.json`（竹露园丁）、`models/yunguo/model/vts/yunguo_02/yunguo_02.model3.json`（苹果祭）、`models/yunguo/model/vts/yunguo_03/yunguo_03.model3.json`（炉边暖冬）、`models/yunguo/model/vts/yunguo_04/yunguo_04.model3.json`（星露夜话）
+- VTS 一键压缩包：`models/yunguo/model/VTS模型包_全套.zip`
 - VTS 使用说明：`models/yunguo/docs/VTS_使用说明.md`
 - 说明视频：`models/yunguo/video/云果Live2D模型说明_云果配音.mp4`（外挂字幕 `.srt` 同目录）

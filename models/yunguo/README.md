@@ -4,7 +4,7 @@
 > 本工程包已包含：分层规范、参数表、物理设定、表情与动作配置、本地 Web 预览原型。
 > **真正的 `.moc3` 模型文件必须在 Live2D Cubism Editor 中建模后导出**；命令行环境无法直接生成；本包已把建模前的素材、结构和配置全部备齐，最后一步在 Editor 内完成即可。
 >
-> **2026-12-27 清理提示**：早期 v1 手写占位配置（`model/yunguo.model3.json`、`physics3.json`、`pose3.json`、`displayinfo3.json`、`model/expressions/`、`model/motions/`）与临时工作目录（`tools/v2_work/`、`tools/outfit_work/`、`assets/`）已删除；现行模型配置统一以 `model/vts/yunguo/` 为准，下文第一至六节中的旧路径仅作历史记录，详见文末第十二节。
+> **2026-12-27 清理提示**：早期 v1 手写占位配置（`model/yunguo.model3.json`、`physics3.json`、`pose3.json`、`displayinfo3.json`、`model/expressions/`、`model/motions/`）与临时工作目录（`tools/v2_work/`、`tools/outfit_work/`、`assets/`）已删除；现行模型配置统一以 `model/vts/yunguo/`（基础版）与 `model/vts/yunguo_01–04/`（4 套换装）为准，下文第一至六节中的旧路径仅作历史记录，详见文末第十二节。
 
 ## 一、目录结构
 
@@ -171,13 +171,23 @@ stage.addChild(model);
 - **旧版归档**：`docs/redesign/legacy_v1/`（旧 01–04 换装图、`yunguo_base_anime.png`、`yunguo_base_v1.png`、`expr_*_v1.png`、`cmo3_old/`）。
 - **尚未做**：cmo3 目前只完成「PSD→ArtMesh + 默认参数」导入骨架，尚未在 Editor 内做网格细分、参数绑定、物理与 `.moc3` 导出；03/04 抠图外轮廓尚有少量笔触噪点可再修。
 
-## 十一、VTube Studio 模型包（基础版 · 2026-12-27）
+## 十一、VTube Studio 模型包（全套 5 套 · 2026-12-27）
 
-- **已完成**：`model/yunguo.cmo3` 已在 Cubism 5.3.05 FREE 中创建 2048 纹理集并保存；通过「导出运行时文件 → 导出为 moc3 文件」以 SDK 4.2 / SDK 输出类型真实导出 `model/vts/base/yunguo.moc3`（MOC3 v4）+ `yunguo.2048/texture_00.png` + `yunguo.cdi3.json`。
-- **VTS 模型包**：`model/vts/yunguo/`（`yunguo.model3.json`、`yunguo.moc3`、`yunguo.2048/texture_00.png`、`yunguo.cdi3.json`、5 个 `expressions/expr_*.exp3.json`、3 个 `motions/*.motion3.json`），入口为 `yunguo.model3.json`。
+- **已完成**：`model/yunguo.cmo3` 与 `model/outfits/outfit01–04/yunguo_0X.cmo3` 均已在 Cubism 5.3.05 FREE 中创建 2048 纹理集并保存；全部通过「导出运行时文件 → 导出为 moc3 文件」以 SDK 4.2 / SDK 输出类型真实导出（MOC3 头均为 `MOC3 v4`，每套 2048×2048 单图集 + cdi3 27 参数）。
+- **VTS 模型包（5 套造型，各自独立可载入）**：
+
+| 模型目录 | 造型 | 部件数 | moc3 大小 | 入口文件 |
+|---|---|---|---|---|
+| `model/vts/yunguo/` | 基础版 | 21 | 20,352 B | `yunguo.model3.json` |
+| `model/vts/yunguo_01/` | 01 竹露园丁 | 24 | 14,848 B | `yunguo_01.model3.json` |
+| `model/vts/yunguo_02/` | 02 苹果祭 | 26 | 15,424 B | `yunguo_02.model3.json` |
+| `model/vts/yunguo_03/` | 03 炉边暖冬 | 27 | 15,680 B | `yunguo_03.model3.json` |
+| `model/vts/yunguo_04/` | 04 星露夜话 | 27 | 15,680 B | `yunguo_04.model3.json` |
+
+  每个目录自包含：`<name>.moc3`、`<name>.2048/texture_00.png`、`<name>.cdi3.json`、`<name>.model3.json`、5 个 `expressions/expr_*.exp3.json`、3 个 `motions/*.motion3.json`。
 - **挂件素材**：`model/vts/items/` 17 张透明 PNG（gourd/straw hat/leaf clip/cape/toolbag/fox mask/apple clip/candy bag/bell cord/scarf/pinecone L·R/earpom L·R/moon hairpin/lantern/tail_ring）。
-- **压缩包**：`model/VTS模型包_基础版.zip`；使用步骤与限制见 `docs/VTS_使用说明.md`。
-- **如实记录的限制**：Cubism FREE 下导出链路打通，但参数→变形器的关键帧绑定未成功写入（27 参数已声明、12 个自动变形器结构在，但拖动参数/摄像头驱动/动作与表情暂无实际变形）；physics3.json 未生成（VTS 包内未引用）；01–04 换装仅有 cmo3，尚未导出 moc3 模型包。本机未安装 VTS，未做 VTS 实机载入验证。
+- **压缩包**：`model/VTS模型包_全套.zip`（含 `yunguo/`、`yunguo_01/`–`yunguo_04/`、`items/`、`README_VTS.md`）；旧 `VTS模型包_基础版.zip` 已被取代并清理。使用步骤与限制见 `docs/VTS_使用说明.md`。
+- **如实记录的限制**：Cubism FREE 下导出链路打通，但参数→变形器的关键帧绑定未成功写入（每套 27 参数已声明，但拖动参数/摄像头驱动/动作与表情暂无实际变形）；physics3.json 未生成（VTS 包内未引用）；VTS 一个模型只认一个 moc3，换装需在模型列表切换 `yunguo_01`–`yunguo_04`（或用热键绑定加载指定模型），不能在单模型内实时换装。本机未安装 VTS，未做 VTS 实机载入验证。
 
 ## 十二、冗余文件清理（2026-12-27）
 
@@ -188,7 +198,8 @@ stage.addChild(model);
   - `assets/`（旧 v1 带背景参考图与空目录；v2 参考图在 `docs/redesign/`）。
 - **已删除的过期占位配置**（v1 手写骨架，引用不存在的 `yunguo.moc3` / 30 个参数 / 四组未绑定物理，已被 VTS 包取代）：`model/yunguo.model3.json`、`model/yunguo.physics3.json`、`model/yunguo.pose3.json`、`model/yunguo.displayinfo3.json`、`model/expressions/`、`model/motions/`。
 - **已删除的重复导出**：`model/vts/base/`（Cubism 原始导出中间件，与 `model/vts/yunguo/` 内的 moc3/cdi3/贴图完全一致）；`model/vts/yunguo/README_VTS.md`（与 `docs/VTS_使用说明.md` 重复，压缩包内仍保留一份）。
-- **保留的正式产物**：`model/yunguo.cmo3`、`model/yunguo_layers.psd`、`model/parts/`、`model/outfits/`（各套 PSD/cmo3/parts）、`model/textures/`、`model/vts/{yunguo,items}/`、`model/VTS模型包_基础版.zip`、`docs/`、`viewer/`、`tools/` 脚本与 `docs/redesign/legacy_v1/` 旧版归档。
+- **保留的正式产物**：`model/yunguo.cmo3`、`model/yunguo_layers.psd`、`model/parts/`、`model/outfits/`（各套 PSD/cmo3/parts）、`model/textures/`、`model/vts/{yunguo,yunguo_01,yunguo_02,yunguo_03,yunguo_04,items}/`、`model/VTS模型包_全套.zip`、`docs/`、`viewer/`、`tools/` 脚本与 `docs/redesign/legacy_v1/` 旧版归档。
+- **第二轮清理（补齐 01–04 VTS 包后）**：导出中间件 `model/vts/_raw/`（4 套 Cubism 原始导出副本）、Cubism 操作截图与临时自动化脚本 `tools/v3_work/`、已被全套包取代的 `model/VTS模型包_基础版.zip` 均已删除；`docs/VTS_使用说明.md` 同步更新为全套 5 套口径。
 - 同步修正了 `README.md`、`docs/{图层拆分表,形象校正_v2,服装与装饰设定}.md` 与 `viewer/index.html` 中的旧路径引用。
 
 ## 十三、说明视频（云果音色配音 · 2026-12-27）
@@ -198,3 +209,4 @@ stage.addChild(model);
 - **配音**：无公开官方中文语音素材，先用在线文生音频按云果角色设定生成参考音色（软糯清甜、略腼腆、轻微川味，F0≈329Hz），再用本地 `Fun-CosyVoice3-0.5B-2512` 零样本克隆统一整片旁白；属云果风格音色，非官方配音原声。
 - **QC**：音轨峰值 0.956、削波 0%、静音比 26.3%；已抽帧核对字幕与版式。
 - **工程与复跑**：`video/README.md`、`video/storyboard.py`、`render_slides.py`、`gen_voice.py`、`assemble_video.py`。
+- **口径更新（2026-12-27 后续）**：成片录制时 01–04 尚未导出 moc3，片中“01–04 待导出”为当时状态；本轮已补齐 01–04 的纹理集、moc3 与 VTS 模型包（见第十一节），成片与字幕未重录。
