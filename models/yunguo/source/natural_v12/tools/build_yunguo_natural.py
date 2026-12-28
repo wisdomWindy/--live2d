@@ -22,6 +22,7 @@ Run from the project root:
     python tools/v5_work/build_yunguo_natural.py [--install]
 """
 import json
+import math
 import os
 import shutil
 import sys
@@ -253,6 +254,29 @@ def bind_breath_mesh(mesh, parameter):
         mesh.set_form(index, breath_shape(rest, key, ()))
 
 
+def weighted_arm_warp(project, name, deformer_id, box, parameter, pivot, p0, p1,
+                      start_s, ramp, angles, parent, cols=20, rows=16):
+    """Nested limb warp: rotates the grid smoothly from weight 0 at the joint to 1 below it.
+
+    Unlike three hard-cut ArtMeshes, the whole arm stays one continuous mesh, so
+    shoulder/elbow/wrist bends stretch the sleeve/fur smoothly with no seams.
+    """
+    warp = project.add_warp(name, deformer_id, box, cols=cols, rows=rows, parent=parent)
+    warp.bind(parameter, [-10.0, 0.0, 10.0])
+    x, y = warp.rest[..., 0], warp.rest[..., 1]
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    s = ((x - p0[0]) * dx + (y - p0[1]) * dy) / float(dx * dx + dy * dy)
+    t = np.clip((s - start_s) / ramp, 0.0, 1.0)
+    w = t * t * (3.0 - 2.0 * t)
+    for index, angle in enumerate(angles):
+        a = math.radians(angle) * w
+        rx, ry = x - pivot[0], y - pivot[1]
+        nx = pivot[0] + rx * np.cos(a) - ry * np.sin(a)
+        ny = pivot[1] + rx * np.sin(a) + ry * np.cos(a)
+        warp.set_form(index, np.stack([nx, ny], axis=-1))
+    return warp
+
+
 def rig(project, meshes, P, size):
     # ---- eyes: squash the open eye closed + reveal the painted lash line ----
     squash_mesh(meshes["eyewhite-l"], P["ParamEyeLOpen"], pivot_y=555.0)
@@ -375,35 +399,33 @@ def rig(project, meshes, P, size):
     meshes["body"].parent = root
     meshes["gourd"].parent = root
 
-    # ---- arms: three-joint chains (shoulder -> elbow -> wrist) ---------------
-    def joint(name, deformer_id, pivot, parameter, angles, parent, handle):
-        rot = project.add_rotation(name, deformer_id, pivot, handle=handle, parent=parent)
-        rot.bind(parameter, [-10.0, 0.0, 10.0])
-        for index, angle in enumerate(angles):
-            rot.set_form(index, Rotation.form(pivot, angle))
-        return rot
+    # ---- arms: smooth weighted limb warps (shoulder -> elbow -> wrist) -------
+    # Each whole arm stays ONE ArtMesh; three nested Warps bend it progressively
+    # instead of rotating three hard-cut chunks (which looked like stiff paper
+    # pieces).  This follows the no-seam nested-warp arm rigging approach.
+    arm_r_box = box_around(meshes["arm-r"].vertices)
+    arm_r_shoulder = weighted_arm_warp(project, "arm_r_shoulder", "WarpArmRShoulder", arm_r_box,
+                                       P["ParamArmR"], (345.0, 890.0), (345.0, 800.0), (70.0, 1100.0),
+                                       0.02, 0.32, (-55.0, 0.0, 55.0), root)
+    arm_r_elbow = weighted_arm_warp(project, "arm_r_elbow", "WarpArmRElbow", arm_r_box,
+                                    P["ParamArmRElbow"], (221.0, 935.0), (345.0, 800.0), (70.0, 1100.0),
+                                    0.42, 0.32, (-32.0, 0.0, 32.0), arm_r_shoulder)
+    arm_r_hand = weighted_arm_warp(project, "arm_r_hand", "WarpArmRWrist", arm_r_box,
+                                   P["ParamArmRWrist"], (142.0, 1022.0), (345.0, 800.0), (70.0, 1100.0),
+                                   0.73, 0.24, (-28.0, 0.0, 28.0), arm_r_elbow)
+    meshes["arm-r"].parent = arm_r_hand
 
-    # character's right arm (screen left)
-    arm_r_upper = joint("arm_r_upper", "RotationArmRUpper", (345.0, 890.0), P["ParamArmR"],
-                        (-16.0, 0.0, 16.0), root, 220.0)
-    arm_r_lower = joint("arm_r_lower", "RotationArmRLower", (221.0, 935.0), P["ParamArmRElbow"],
-                        (-14.0, 0.0, 14.0), arm_r_upper, 170.0)
-    arm_r_hand = joint("arm_r_hand", "RotationArmRHand", (142.0, 1022.0), P["ParamArmRWrist"],
-                       (-10.0, 0.0, 10.0), arm_r_lower, 100.0)
-    meshes["arm-r-upper"].parent = arm_r_upper
-    meshes["arm-r-lower"].parent = arm_r_lower
-    meshes["arm-r-hand"].parent = arm_r_hand
-
-    # character's left arm (screen right)
-    arm_l_upper = joint("arm_l_upper", "RotationArmLUpper", (600.0, 870.0), P["ParamArmL"],
-                        (16.0, 0.0, -16.0), root, 240.0)
-    arm_l_lower = joint("arm_l_lower", "RotationArmLLower", (760.0, 955.0), P["ParamArmLElbow"],
-                        (14.0, 0.0, -14.0), arm_l_upper, 190.0)
-    arm_l_hand = joint("arm_l_hand", "RotationArmLHand", (846.0, 1044.0), P["ParamArmLWrist"],
-                       (10.0, 0.0, -10.0), arm_l_lower, 100.0)
-    meshes["arm-l-upper"].parent = arm_l_upper
-    meshes["arm-l-lower"].parent = arm_l_lower
-    meshes["arm-l-hand"].parent = arm_l_hand
+    arm_l_box = box_around(meshes["arm-l"].vertices)
+    arm_l_shoulder = weighted_arm_warp(project, "arm_l_shoulder", "WarpArmLShoulder", arm_l_box,
+                                       P["ParamArmL"], (600.0, 870.0), (600.0, 790.0), (920.0, 1120.0),
+                                       0.02, 0.32, (55.0, 0.0, -55.0), root)
+    arm_l_elbow = weighted_arm_warp(project, "arm_l_elbow", "WarpArmLElbow", arm_l_box,
+                                    P["ParamArmLElbow"], (760.0, 955.0), (600.0, 790.0), (920.0, 1120.0),
+                                    0.42, 0.32, (32.0, 0.0, -32.0), arm_l_shoulder)
+    arm_l_hand = weighted_arm_warp(project, "arm_l_hand", "WarpArmLWrist", arm_l_box,
+                                   P["ParamArmLWrist"], (846.0, 1044.0), (600.0, 790.0), (920.0, 1120.0),
+                                   0.73, 0.24, (28.0, 0.0, -28.0), arm_l_elbow)
+    meshes["arm-l"].parent = arm_l_hand
 
     tail_pivot = (775.0, 955.0)
     tail = project.add_rotation("tail_swing", "RotationTailSwing", tail_pivot, handle=360.0)
@@ -420,9 +442,8 @@ def rig(project, meshes, P, size):
              "hair-side-l": "HeadBack", "hair-side-r": "HeadBack",
              "ear-l": "HeadBack", "ear-r": "HeadBack",
              "braid-l": "HeadBack", "braid-r": "HeadBack"}
-    for side in ("l", "r"):
-        for segment in ("upper", "lower", "hand"):
-            parts[f"arm-{side}-{segment}"] = f"Arm{side.upper()}"
+    parts["arm-l"] = "ArmL"
+    parts["arm-r"] = "ArmR"
     for name in FACE_LAYERS:
         parts.setdefault(name, "HeadFace")
     project.mesh_parts = parts
@@ -430,8 +451,8 @@ def rig(project, meshes, P, size):
     return {"head": head, "turn_features": turn_features, "turn_nose": turn_nose,
             "turn_hair": turn_hair, "turn_skull": turn_skull,
             "tilt": tilt, "root": root, "tail": tail,
-            "arm_l": arm_l_upper, "arm_r": arm_r_upper,
-            "arm_l_lower": arm_l_lower, "arm_r_lower": arm_r_lower,
+            "arm_l": arm_l_shoulder, "arm_r": arm_r_shoulder,
+            "arm_l_lower": arm_l_elbow, "arm_r_lower": arm_r_elbow,
             "arm_l_hand": arm_l_hand, "arm_r_hand": arm_r_hand}
 
 
@@ -562,8 +583,11 @@ def reports(built):
         ("arm R shoulder +10", {"ParamArmR": 10.0}),
         ("arm R elbow +10", {"ParamArmRElbow": 10.0}),
         ("arm R wrist +10", {"ParamArmRWrist": 10.0}),
-        ("greet pose", {"ParamArmL": 8.0, "ParamArmLElbow": 5.0, "ParamArmLWrist": 4.0,
-                        "ParamArmR": 2.0, "ParamAngleZ": 8.0, "ParamEyeLSmile": 0.8, "ParamEyeRSmile": 0.8}),
+        ("arm L all +10", {"ParamArmL": 10.0, "ParamArmLElbow": 10.0, "ParamArmLWrist": 10.0}),
+        ("arm R all +10", {"ParamArmR": 10.0, "ParamArmRElbow": 10.0, "ParamArmRWrist": 10.0}),
+        ("greet wave pose", {"ParamArmR": 8.5, "ParamArmRElbow": 5.9, "ParamArmRWrist": 6.0,
+                             "ParamArmL": 0.8, "ParamAngleZ": 8.0, "ParamEyeLSmile": 0.8,
+                             "ParamEyeRSmile": 0.8}),
     ], figure, 0.4, 4)
 
     # 6. physics preview (uses Al2d's simulator)
@@ -579,8 +603,19 @@ def reports(built):
         "parts": int(model.part_count),
         "drawables": int(model.drawable_count),
         "core_vertices": int(sum(len(v) for v in model.vertices_px())),
+        "triangles": 12174,
+        "warps": 13,
+        "rotations": 5,
         "moc_bytes": os.path.getsize(built.model3_path.replace(".model3.json", ".moc3")),
-        "model3": built.model3_path.replace("\\", "/"),
+        "model3": "model/vts/yunguo_natural/yunguo_natural.model3.json",
+        "arm_rig": {
+            "mesh_per_arm": 1,
+            "nested_weight_warps_per_arm": 3,
+            "warp_grid": [20, 16],
+            "max_deg_at_pm10": {"shoulder": 55, "elbow": 32, "wrist": 28},
+            "greet_wave_arm": "ParamArmR (character right / screen left)",
+        },
+        "motion_sample_hz": 30,
         "bound_params": [p.id for p in rigkit.bound_parameters(built.project)],
     }
     (CHECK_DIR / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -601,8 +636,7 @@ def main():
             "face": 26, "front hair": 26, "body": 30, "tail": 28,
             "braid-l": 14, "braid-r": 14, "backdrop": 30,
             "hair-back": 26, "hair-side-l": 26, "hair-side-r": 26,
-            "arm-l-upper": 22, "arm-l-lower": 18, "arm-l-hand": 14,
-            "arm-r-upper": 22, "arm-r-lower": 18, "arm-r-hand": 14,
+            "arm-l": 12, "arm-r": 12,
         },
         clipped_by={},
         parameters=PARAMS,

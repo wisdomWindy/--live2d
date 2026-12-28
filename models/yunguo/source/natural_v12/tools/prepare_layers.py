@@ -309,6 +309,8 @@ def main():
     grouped = {
         "tail": layers["tail"],
         "body": stack([layers[n] for n in ("leg_L", "leg_R", "overalls")]),
+        "arm-r": layers["arm_L"],      # character's right arm = screen left
+        "arm-l": layers["arm_R"],      # character's left arm = screen right
         "gourd": layers["gourd"],
         "front hair": layers["hair_bun"],
         "ear-r": layers["ear_L"],      # character's right = screen left
@@ -334,15 +336,6 @@ def main():
         layers["face_head"], (490, 375, 735, 635), (589, 523), 97, 103, (550, 668, 520, 533))
     grouped["eyelid-skin-r"] = make_eyelid_skin(
         layers["face_head"], (205, 380, 445, 640), (341, 525), 95, 101, (280, 384, 525, 538))
-    # Arms: upper sleeve / forearm / paw, split for shoulder-elbow-wrist joints.
-    # screen-left arm = character's right (arm-r); screen-right = character's left (arm-l)
-    for side, src_name, p0, p1, c1, c2 in (
-            ("r", "arm_L", (345, 800), (70, 1100), 0.45, 0.74),
-            ("l", "arm_R", (600, 790), (920, 1120), 0.50, 0.77)):
-        upper, lower, hand = split_arm(layers[src_name], p0, p1, c1, c2)
-        grouped[f"arm-{side}-upper"] = upper
-        grouped[f"arm-{side}-lower"] = lower
-        grouped[f"arm-{side}-hand"] = hand
     grouped["iris-l"].crop((510, 440, 670, 600)).convert("RGB").resize((480, 480), Image.LANCZOS).save(
         CROPS / "iris_l_preview.png")
     grouped["iris-r"].crop((270, 440, 420, 600)).convert("RGB").resize((450, 480), Image.LANCZOS).save(
@@ -394,8 +387,7 @@ def main():
 
     base_order = [
         "tail", "body",
-        "arm-r-upper", "arm-r-lower", "arm-r-hand",
-        "arm-l-upper", "arm-l-lower", "arm-l-hand",
+        "arm-r", "arm-l",
         "gourd", "front hair", "ear-r", "ear-l", "face",
         "braid-l", "braid-r",
         "eyelid-skin-l", "eyelid-skin-r",

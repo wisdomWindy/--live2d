@@ -152,7 +152,10 @@ EXPRESSIONS = {
 _GREET_IK = _bake_greet()
 _GREET_S = [(t, v) for t, v in _GREET_IK["shoulder"] if t <= 3.2 + 1e-6]
 _GREET_E = [(t, v) for t, v in _GREET_IK["elbow"] if t <= 3.2 + 1e-6]
-_GREET_W = [(t, v) for t, v in _GREET_IK["wrist"] if t <= 3.2 + 1e-6]
+_GREET_WRIST = [
+    (0, 0), (0.55, 0), (0.78, 5.0), (1.03, -5.0), (1.28, 6.0),
+    (1.53, -5.0), (1.78, 4.5), (2.03, -3.0), (2.30, -1.0), (2.75, 0), (3.2, 0),
+]
 
 
 MOTIONS = {
@@ -168,10 +171,12 @@ MOTIONS = {
         ("ParamEyeBallX", [(0, 0), (0.6, 0.28), (1.5, 0.05), (2.4, -0.25), (3.2, 0.05), (4.0, 0)]),
         ("ParamEyeBallY", [(0, 0), (0.8, 0.12), (1.8, -0.08), (2.8, 0.1), (3.6, 0), (4.0, 0)]),
         ("ParamHairSide", [(0, 0), (1.0, 0.15), (2.0, 0), (3.0, -0.15), (4.0, 0)]),
-        ("ParamArmL", [(0, 0), (1.0, 0.5), (2.0, 0), (3.0, -0.5), (4.0, 0)]),
-        ("ParamArmR", [(0, 0), (1.0, -0.4), (2.0, 0), (3.0, 0.4), (4.0, 0)]),
-        ("ParamArmLElbow", [(0, 0), (1.0, 0.3), (2.0, 0), (3.0, -0.3), (4.0, 0)]),
-        ("ParamArmRElbow", [(0, 0), (1.0, -0.25), (2.0, 0), (3.0, 0.25), (4.0, 0)]),
+        ("ParamArmL", [(0, 0), (1.0, 0.7), (2.0, 0), (3.0, -0.7), (4.0, 0)]),
+        ("ParamArmR", [(0, 0), (1.0, -0.55), (2.0, 0), (3.0, 0.55), (4.0, 0)]),
+        ("ParamArmLElbow", [(0, 0), (1.15, 0.45), (2.1, 0), (3.1, -0.45), (4.0, 0)]),
+        ("ParamArmRElbow", [(0, 0), (1.15, -0.35), (2.1, 0), (3.1, 0.35), (4.0, 0)]),
+        ("ParamArmLWrist", [(0, 0), (1.3, 0.65), (2.25, 0), (3.25, -0.65), (4.0, 0)]),
+        ("ParamArmRWrist", [(0, 0), (1.3, -0.5), (2.25, 0), (3.25, 0.5), (4.0, 0)]),
     ]),
     "greet.motion3.json": motion(3.2, False, [
         ("ParamEyeLOpen", [(0, 1), (0.45, 0.0), (1.7, 0.0), (2.2, 1), (3.2, 1)]),
@@ -183,11 +188,12 @@ MOTIONS = {
         ("ParamBrowLY", [(0, 0), (0.4, 0.5), (1.8, 0.5), (2.4, 0), (3.2, 0)]),
         ("ParamBrowRY", [(0, 0), (0.4, 0.5), (1.8, 0.5), (2.4, 0), (3.2, 0)]),
         ("ParamHairSide", [(0, 0), (0.6, 0.35), (1.1, -0.25), (1.6, 0.2), (2.2, 0), (3.2, 0)]),
-        ("ParamArmL", _GREET_S),
-        ("ParamArmR", [(0, 0), (0.5, 1.8), (2.0, 1.5), (2.6, 0.5), (3.2, 0)]),
-        ("ParamArmLElbow", _GREET_E),
-        ("ParamArmLWrist", _GREET_W),
-        ("ParamArmRElbow", [(0, 0), (0.5, 2.5), (2.0, 2.0), (2.6, 0.6), (3.2, 0)]),
+        ("ParamArmR", _GREET_S),
+        ("ParamArmRElbow", _GREET_E),
+        ("ParamArmRWrist", _GREET_WRIST),
+        ("ParamArmL", [(0, 0), (0.62, 0.8), (1.9, 0.6), (2.6, 0.3), (3.2, 0)]),
+        ("ParamArmLElbow", [(0, 0), (0.65, 1.0), (1.9, 0.75), (2.6, 0.3), (3.2, 0)]),
+        ("ParamArmLWrist", [(0, 0), (0.75, 0.5), (1.4, -0.15), (2.1, 0.1), (2.65, 0.0), (3.2, 0)]),
     ]),
     "nod.motion3.json": motion(1.8, False, [
         ("ParamAngleY", [(0, 0), (0.35, -11), (0.7, 3), (1.05, -9), (1.4, 1), (1.8, 0)]),
@@ -299,7 +305,7 @@ def _smooth_keys(keys, rate=12.0):
     return out
 
 
-def _eased_motion(data, rate=12.0):
+def _eased_motion(data, rate=30.0):
     out = copy.deepcopy(data)
     curves = []
     for curve in out["Curves"]:

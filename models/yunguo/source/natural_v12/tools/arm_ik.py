@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 GEOM = {
     "L": {"p0": (600.0, 870.0), "p1": (760.0, 955.0), "p2": (846.0, 1044.0),
-          "sign": -1.0, "sh_gain": 16.0 / 10.0, "el_gain": 14.0 / 10.0, "wr_gain": 10.0 / 10.0},
+          "sign": -1.0, "sh_gain": 55.0 / 10.0, "el_gain": 32.0 / 10.0, "wr_gain": 28.0 / 10.0},
     "R": {"p0": (345.0, 890.0), "p1": (221.0, 935.0), "p2": (142.0, 1022.0),
-          "sign": 1.0, "sh_gain": 16.0 / 10.0, "el_gain": 14.0 / 10.0, "wr_gain": 10.0 / 10.0},
+          "sign": 1.0, "sh_gain": 55.0 / 10.0, "el_gain": 32.0 / 10.0, "wr_gain": 28.0 / 10.0},
 }
 
 
@@ -28,6 +28,11 @@ def _angles(side):
     l1 = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
     l2 = math.hypot(p2[0] - p1[0], p2[1] - p1[1])
     return up, lo, l1, l2
+
+
+def _wrap(angle):
+    """Wrap an angle difference to (-pi, pi]; large arm lifts cross +/-180 deg."""
+    return math.atan2(math.sin(angle), math.cos(angle))
 
 
 def fk_wrist(side, shoulder, elbow):
@@ -60,9 +65,9 @@ def solve_ik(side, target, prefer_shoulder=0.0):
         # world wrist is along (dx,dy); lower-arm world angle is direction elbow->target
         tx, ty = p0[0] + dx, p0[1] + dy
         lo = math.atan2(ty - ey, tx - ex)
-        q_s = (up - up0) / (g["sign"] * math.radians(g["sh_gain"]))
+        q_s = _wrap(up - up0) / (g["sign"] * math.radians(g["sh_gain"]))
         rel0 = lo0 - up0
-        q_e = ((lo - up) - rel0) / (g["sign"] * math.radians(g["el_gain"]))
+        q_e = _wrap((lo - up) - rel0) / (g["sign"] * math.radians(g["el_gain"]))
         q_s = min(max(q_s, -10.0), 10.0)
         q_e = min(max(q_e, -10.0), 10.0)
         wx, wy = fk_wrist(side, q_s, q_e)
@@ -87,22 +92,24 @@ def bake_side(side, poses, prefer_shoulder=0.0):
             "max_error_px": max(r["error_px"] for r in rows)}
 
 
-GREET_LEFT_POSES = [
-    (0.0, 0.0, 0.0, 0.0), (0.4, 8.0, 5.0, 4.0), (0.8, 6.5, 3.0, -2.0),
-    (1.2, 8.5, 6.0, 4.0), (1.6, 6.5, 3.0, -2.0), (2.0, 8.0, 5.0, 3.0),
-    (2.5, 2.0, 1.0, 0.0), (3.2, 0.0, 0.0, 0.0),
-    (4.0, 0.0, 0.0, 0.0),
+GREET_WAVE_POSES = [
+    # 肩/肘只做一次抬升、保持、落下和回弹；手腕摆动由独立的
+    # _GREET_WRIST 曲线驱动，避免每个摆动周期都把整条手臂停一下。
+    (0.0, 0.0, 0.0, 0.0), (0.85, 8.5, 5.9, 0.0), (2.05, 8.35, 5.7, 0.0),
+    (2.82, -0.45, -0.28, 0.0), (3.2, 0.0, 0.0, 0.0), (4.0, 0.0, 0.0, 0.0),
 ]
 
 
 def bake_greet():
-    baked = bake_side("L", GREET_LEFT_POSES, prefer_shoulder=4.0)
+    # The character's right arm (screen left) is used for the wave: it stays
+    # against the clean background instead of disappearing behind the big tail.
+    baked = bake_side("R", GREET_WAVE_POSES, prefer_shoulder=8.0)
     return baked
 
 
 if __name__ == "__main__":
     baked = bake_greet()
-    report = {"model": "yunguo_natural", "side": "L",
+    report = {"model": "yunguo_natural", "side": "R",
               "method": "analytic two-bone IK -> shoulder/elbow keyframes; authored wrist carried",
               "max_error_px": baked["max_error_px"], "rows": baked["rows"]}
     out = ROOT / "tools" / "v5_work" / "ik_bake_report.json"
