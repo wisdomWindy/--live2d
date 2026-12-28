@@ -1,6 +1,6 @@
-# 星布谷地 Live2D 模型工程
+# 星布谷地模型工程（Live2D + 3D）
 
-《星布谷地》角色二创 Live2D 模型工程合集：分层 PSD、Cubism Editor 工程（`.cmo3`）、可导出的 VTube Studio 运行时包、换装/挂件素材与说明视频。
+《星布谷地》角色二创模型工程合集：分层 PSD、Cubism Editor 工程（`.cmo3`）、可导出的 VTube Studio 运行时包、换装/挂件素材、说明视频，以及 Blender / glTF 2.0 可交互 3D 角色模型。
 
 > 二创近似形象，非官方原设；版权归各自权利人所有，仅供学习与个人创作使用（见 [LICENSE](LICENSE)）。
 
@@ -8,7 +8,7 @@
 
 | 角色 | 目录 | 当前内容 | 状态 |
 |---|---|---|---|
-| 云果（橘红毛绒小熊猫 / 种植家） | [models/yunguo/](models/yunguo/) | 官方风 v2 基础立绘 + 4 套换装 + 配饰图鉴；5 套分层 PSD / .cmo3；VTS 全套模型包（基础版 + 01 竹露园丁 / 02 苹果祭 / 03 炉边暖冬 / 04 星露夜话，共 5 套 moc3、各自 2048 图集、13 个表情、10 组动作、17 张 Item 挂件，打包为 VTS模型包_全套.zip）；5 分 36 秒说明视频（云果音色配音） | 5 套全部 27/27 参数关键帧绑定完成，均可载入 VTS；物理（physics3）未生成 |
+| 云果（橘红毛绒小熊猫 / 种植家） | [models/yunguo/](models/yunguo/) | 官方风 v2 基础立绘 + 4 套换装 + 配饰图鉴；5 套分层 PSD / .cmo3；VTS 全套模型包（基础版 + 01 竹露园丁 / 02 苹果祭 / 03 炉边暖冬 / 04 星露夜话，共 5 套 moc3、各自 2048 图集、13 个表情、10 组动作、17 张 Item 挂件，打包为 VTS模型包_全套.zip）；5 分 36 秒说明视频（云果音色配音）；**3D 可交互模型**（`3d/`：Blender `.blend`、glTF 2.0 `.glb`、单文件离线 three.js 交互页 `preview.html`、四视图/动作渲染与 13.75 秒预览视频） | 5 套全部 27/27 参数关键帧绑定完成，均可载入 VTS；物理（physics3）未生成；3D 模型 57,900 三角面 / 23 骨骼 / 3 段动画（Idle / Wave / TailWag），GLB 回读与真实浏览器交互均校验通过 |
 
 ## 目录结构约定（新增角色时沿用）
 
@@ -25,6 +25,7 @@ models/<角色>/
 │   ├── outfits/              # 换装：各套 PSD / cmo3 / parts
 │   ├── textures/             # 立绘与表情贴图
 │   └── vts/                  # VTube Studio 运行时包：<角色>/（model3+moc3+图集+expressions+motions）与 items/
+├── 3d/                       # （可选）3D 可交互模型：.blend / glb/ / preview.html / textures/ / renders/
 ├── video/                    # （可选）说明视频工程：成片、字幕、旁白、幻灯片与脚本
 └── tools/                    # 拆分/校验/组装脚本
 ```
@@ -38,3 +39,7 @@ models/<角色>/
 - VTS 一键压缩包：`models/yunguo/VTS模型包_全套.zip`
 - VTS 使用说明：`models/yunguo/docs/VTS_使用说明.md`
 - 说明视频：`models/yunguo/video/云果Live2D模型说明_云果配音.mp4`（外挂字幕 `.srt` 同目录）
+- 3D 交互预览（离线单文件，双击打开）：`models/yunguo/3d/preview.html`（可旋转缩放、切换 `Idle` / `Wave` / `TailWag`、自动旋转、显示骨骼）
+- 3D 模型文件：`models/yunguo/3d/yunguo_3d.blend`（Blender 5.0 工程）、`models/yunguo/3d/glb/yunguo_3d.glb`（glTF 2.0，23 骨骼 / 3 段动画 / 57,900 三角面）
+- 3D 预览视频：`models/yunguo/3d/renders/yunguo_3d_preview.mp4`（13.75 秒）；四视图：`models/yunguo/3d/renders/turnaround.png`
+- 3D 说明文档：`models/yunguo/docs/3D模型说明.md`

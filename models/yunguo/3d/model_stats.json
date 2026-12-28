@@ -1,0 +1,12 @@
+{
+  "vertices": 29326,
+  "triangles": 57900,
+  "polygons": 31442,
+  "materials": 35,
+  "bones": 23,
+  "actions": [
+    "Idle",
+    "Wave",
+    "TailWag"
+  ]
+}
