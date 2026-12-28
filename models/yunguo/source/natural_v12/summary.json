@@ -6,7 +6,7 @@
   "parts": 8,
   "drawables": 38,
   "core_vertices": 6788,
-  "moc_bytes": 587776,
+  "moc_bytes": 580864,
   "model3": "D:/program/doubao/yunguolive2d/tools/v5_work/build/runtime/yunguo_natural.model3.json",
   "bound_params": [
     "ParamHairSide",

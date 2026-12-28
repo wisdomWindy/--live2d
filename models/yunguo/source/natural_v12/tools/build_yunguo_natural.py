@@ -59,6 +59,14 @@ FACE_LAYERS = [
     "cheek-l", "cheek-r", "eye-lid-l", "eye-lid-r", "mouth-close", "mouth-o",
     "eyebrow-l", "eyebrow-r",
 ]
+FEATURE_LAYERS = [
+    "eyelid-skin-l", "eyelid-skin-r", "eyewhite-l", "iris-l", "eyewhite-r", "iris-r",
+    "mouth-skin", "mouth-inner", "mouth-teeth", "mouth-tongue",
+    "cheek-l", "cheek-r", "eye-lid-l", "eye-lid-r", "mouth-close", "mouth-o",
+    "eyebrow-l", "eyebrow-r",
+]
+SKULL_LAYERS = ["face", "ear-l", "ear-r", "braid-l", "braid-r",
+                "hair-back", "hair-side-l", "hair-side-r"]
 BACKHEAD_LAYERS = ["ear-l", "ear-r", "braid-l", "braid-r", "hair-side-l", "hair-side-r"]
 MOUTH_CX = 466.5
 BREATH_PIVOT_Y = 1688.0
@@ -304,24 +312,30 @@ def rig(project, meshes, P, size):
     head.hair_centre = np.float64([469.0, (head.hair_top + head.chin) / 2.0])
     head.hair_radius = np.float64([345.0, (head.chin - head.hair_top) / 2.0])
 
-    turn_face = rig_turn(project, P, "turn_face", "WarpTurnFace",
-                         [meshes[n] for n in FACE_LAYERS], head.skin_shift,
-                         cols=16, rows=16)
+    # Head yaw/nod must read as a TURN, not as the whole head sliding sideways:
+    # the skull, ears and hair barely translate; eyes, mouth, brows move across
+    # the face sheet; the nose moves a little further for depth.
+    feature_shift = lambda points, x, y: head.skin_shift(points, x, y) * 0.62
+    nose_shift = lambda points, x, y: head.nose_shift(points, x, y) * 0.72
+    skull_shift = lambda points, x, y: head.skin_shift(points, x, y) * 0.14
+    hair_shift = lambda points, x, y: head.hair_shift(points, x, y) * 0.40
+
+    turn_features = rig_turn(project, P, "turn_features", "WarpTurnFeatures",
+                             [meshes[n] for n in FEATURE_LAYERS], feature_shift,
+                             cols=16, rows=16)
+    turn_nose = rig_turn(project, P, "turn_nose", "WarpTurnNose",
+                         [meshes["nose"]], nose_shift, cols=2, rows=2)
     turn_hair = rig_turn(project, P, "turn_hair", "WarpTurnHair",
-                         [meshes["front hair"]], head.hair_shift,
+                         [meshes["front hair"]], hair_shift,
                          cols=10, rows=10)
-    back_shift = lambda points, x, y: head.skin_shift(points, x, y) * 0.62
-    turn_backhead = rig_turn(project, P, "turn_backhead", "WarpTurnBackHead",
-                             [meshes[n] for n in BACKHEAD_LAYERS], back_shift,
-                             cols=12, rows=12)
-    turn_hair_back = rig_turn(project, P, "turn_hair_back", "WarpTurnHairBack",
-                              [meshes["hair-back"]], head.back_shift,
-                              cols=10, rows=8)
+    turn_skull = rig_turn(project, P, "turn_skull", "WarpTurnSkull",
+                          [meshes[n] for n in SKULL_LAYERS], skull_shift,
+                          cols=14, rows=14)
 
     # ---- breathing: scale the head warps and root meshes around the feet -----
     # (Umamo drops scale-only rotation keyforms, so breathing is authored as
     # real keyforms on objects that already export correctly.)
-    for warp in (turn_face, turn_hair, turn_backhead, turn_hair_back):
+    for warp in (turn_features, turn_nose, turn_hair, turn_skull):
         add_axis(warp, P["ParamBreath"], [0.0, 0.5, 1.0], breath_shape)
     bind_breath_mesh(meshes["body"], P["ParamBreath"])
     bind_breath_mesh(meshes["backdrop"], P["ParamBreath"])
@@ -333,7 +347,7 @@ def rig(project, meshes, P, size):
     tilt.set_form(0, Rotation.form(tilt_pivot, -TUNING.tilt_angle))
     tilt.set_form(1, Rotation.form(tilt_pivot, 0.0))
     tilt.set_form(2, Rotation.form(tilt_pivot, TUNING.tilt_angle))
-    for warp in (turn_face, turn_hair, turn_backhead, turn_hair_back):
+    for warp in (turn_features, turn_nose, turn_hair, turn_skull):
         warp.parent = tilt
 
     # ---- body, tail and root sway (Z / X / Y) --------------------------------
@@ -346,12 +360,14 @@ def rig(project, meshes, P, size):
 
     root_x = project.add_rotation("root_lean_x", "RotationRootLeanX", root_pivot, handle=260.0, parent=root_z)
     root_x.bind(P["ParamBodyAngleX"], [-10.0, 0.0, 10.0])
-    for index, angle in enumerate((-0.8, 0.0, 0.8)):
+    # Keep body follow tiny so head yaw does not read as the whole character
+    # sliding left/right.
+    for index, angle in enumerate((-0.25, 0.0, 0.25)):
         root_x.set_form(index, Rotation.form(root_pivot, angle))
 
     root = project.add_rotation("root_lean_y", "RotationRootLeanY", root_pivot, handle=260.0, parent=root_x)
     root.bind(P["ParamBodyAngleY"], [-10.0, 0.0, 10.0])
-    for index, angle in enumerate((-0.45, 0.0, 0.45)):
+    for index, angle in enumerate((-0.18, 0.0, 0.18)):
         root.set_form(index, Rotation.form(root_pivot, angle))
 
     tilt.parent = root
@@ -411,8 +427,9 @@ def rig(project, meshes, P, size):
         parts.setdefault(name, "HeadFace")
     project.mesh_parts = parts
 
-    return {"head": head, "turn_face": turn_face, "turn_hair": turn_hair,
-            "turn_backhead": turn_backhead, "tilt": tilt, "root": root, "tail": tail,
+    return {"head": head, "turn_features": turn_features, "turn_nose": turn_nose,
+            "turn_hair": turn_hair, "turn_skull": turn_skull,
+            "tilt": tilt, "root": root, "tail": tail,
             "arm_l": arm_l_upper, "arm_r": arm_r_upper,
             "arm_l_lower": arm_l_lower, "arm_r_lower": arm_r_lower,
             "arm_l_hand": arm_l_hand, "arm_r_hand": arm_r_hand}
