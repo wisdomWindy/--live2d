@@ -1,0 +1,10 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "yunguo_03.moc3",
+		"Textures": [
+			"yunguo_03.2048/texture_00.png"
+		],
+		"DisplayInfo": "yunguo_03.cdi3.json"
+	}
+}
