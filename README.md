@@ -8,7 +8,7 @@
 
 | 角色 | 目录 | 当前内容 | 状态 |
 |---|---|---|---|
-| 云果（橘红毛绒小熊猫 / 种植家） | [models/yunguo/](models/yunguo/) | 官方风 v2 基础立绘 + 4 套换装 + 配饰图鉴；5 套分层 PSD / .cmo3；VTS 全套模型包（基础版 + 01 竹露园丁 / 02 苹果祭 / 03 炉边暖冬 / 04 星露夜话，共 5 套 moc3、各自 2048 图集、13 个表情、10 组动作、17 张 Item 挂件，打包为 VTS模型包_全套.zip）；5 分 36 秒说明视频（云果音色配音）；**3D 可交互模型**（`3d/`：Blender `.blend`、glTF 2.0 `.glb`、单文件离线 three.js 交互页 `preview.html`、四视图/动作渲染与 13.75 秒预览视频） | 5 套全部 27/27 参数关键帧绑定完成，均可载入 VTS；物理（physics3）未生成；3D 模型 57,900 三角面 / 23 骨骼 / 3 段动画（Idle / Wave / TailWag），GLB 回读与真实浏览器交互均校验通过 |
+| 云果（橘红毛绒小熊猫 / 种植家） | [models/yunguo/](models/yunguo/) | 官方风 v2 基础立绘 + 4 套换装 + 配饰图鉴；5 套分层 PSD / .cmo3；VTS 全套模型包（基础版 + 01 竹露园丁 / 02 苹果祭 / 03 炉边暖冬 / 04 星露夜话，共 5 套 moc3、各自 2048 图集、13 个表情、10 组动作、17 张 Item 挂件，打包为 VTS模型包_全套.zip）；5 分 36 秒说明视频（云果音色配音）；**3D 可交互模型**（`3d/`：Blender `.blend`、glTF 2.0 `.glb`、单文件离线 three.js 交互页 `preview.html`、四视图/动作渲染与 13.75 秒预览视频） | 5 套全部 27/27 参数关键帧绑定完成，均可载入 VTS；物理（physics3）未生成；3D 模型 v2 57,900 三角面 / 23 骨骼 / 3 段动画，v3（`3d_v3/`）48,680 三角面 / 24 骨骼 / 4 段动画（Idle / Wave / TailWag / Walk）/ 3 张手绘贴图，GLB 回读与真实浏览器交互均校验通过 |
 
 ## 目录结构约定（新增角色时沿用）
 
@@ -43,3 +43,4 @@ models/<角色>/
 - 3D 模型文件：`models/yunguo/3d/yunguo_3d.blend`（Blender 5.0 工程）、`models/yunguo/3d/glb/yunguo_3d.glb`（glTF 2.0，23 骨骼 / 3 段动画 / 57,900 三角面）
 - 3D 预览视频：`models/yunguo/3d/renders/yunguo_3d_preview.mp4`（13.75 秒）；四视图：`models/yunguo/3d/renders/turnaround.png`
 - 3D 说明文档：`models/yunguo/docs/3D模型说明.md`
+- **3D v3 官方对齐商业流程版（最新）**：`models/yunguo/3d_v3/` — `preview.html`（离线交互：Idle / Wave / TailWag / Walk / 自动旋转 / 骨骼 / 重置）、`glb/yunguo_3d_v3.glb`（glTF 2.0，24 骨骼 / 4 段动画 / 48,680 三角面 / 3 张手绘贴图）、`yunguo_3d_v3.blend`、`renders/yunguo_3d_v3_preview.mp4`（15.08 秒）、`process_sheet.png`（六格流程证据板）；说明见 `models/yunguo/docs/3D模型_v3_官方对齐与商业流程说明.md`。v2 保留在 `3d/`。

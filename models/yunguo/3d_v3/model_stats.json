@@ -1,0 +1,43 @@
+{
+  "version": "v3",
+  "vertices": 24778,
+  "triangles": 48680,
+  "polygons": 26006,
+  "materials": 28,
+  "uv_layers": [
+    "UVMap"
+  ],
+  "bones": 24,
+  "bone_names": [
+    "Root",
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "Ear.L",
+    "Braid1.L",
+    "Braid2.L",
+    "Ear.R",
+    "Braid1.R",
+    "Braid2.R",
+    "ArmUpper.L",
+    "ArmLower.L",
+    "ArmUpper.R",
+    "ArmLower.R",
+    "LegUpper.L",
+    "LegLower.L",
+    "LegUpper.R",
+    "LegLower.R",
+    "Tail1",
+    "Tail2",
+    "Tail3",
+    "Tail4"
+  ],
+  "actions": [
+    "Idle",
+    "Wave",
+    "TailWag",
+    "Walk"
+  ]
+}

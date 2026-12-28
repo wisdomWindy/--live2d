@@ -1,0 +1,116 @@
+{
+  "file_bytes": 2445460,
+  "glb_version": 2,
+  "json_animations": [
+    "Idle",
+    "TailWag",
+    "Walk",
+    "Wave"
+  ],
+  "json_skins": 1,
+  "json_joints": 24,
+  "json_meshes": 1,
+  "json_primitives": 28,
+  "json_materials": 28,
+  "json_images": 3,
+  "json_textures": 3,
+  "json_nodes": 26,
+  "primitive_attributes": [
+    "JOINTS_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0",
+    "WEIGHTS_0"
+  ],
+  "image_names": [
+    "head_basecolor",
+    "dress_basecolor",
+    "tail_basecolor"
+  ],
+  "import_meshes": 1,
+  "import_vertices": 29442,
+  "import_triangles": 48680,
+  "import_armatures": 1,
+  "import_bones": 24,
+  "import_bone_names": [
+    "ArmLower.L",
+    "ArmLower.R",
+    "ArmUpper.L",
+    "ArmUpper.R",
+    "Braid1.L",
+    "Braid1.R",
+    "Braid2.L",
+    "Braid2.R",
+    "Chest",
+    "Ear.L",
+    "Ear.R",
+    "Head",
+    "Hips",
+    "LegLower.L",
+    "LegLower.R",
+    "LegUpper.L",
+    "LegUpper.R",
+    "Neck",
+    "Root",
+    "Spine",
+    "Tail1",
+    "Tail2",
+    "Tail3",
+    "Tail4"
+  ],
+  "import_actions": [
+    "Idle",
+    "TailWag",
+    "Walk",
+    "Wave"
+  ],
+  "import_materials": 28,
+  "import_vertex_groups": 24,
+  "import_uv_layers": 1,
+  "bounds_min": [
+    -0.64,
+    -0.442,
+    -0.002
+  ],
+  "bounds_max": [
+    0.807,
+    0.452,
+    1.892
+  ],
+  "height": 1.894,
+  "width": 1.446,
+  "tail_bones": [
+    "Tail1",
+    "Tail2",
+    "Tail3",
+    "Tail4"
+  ],
+  "wave_check": {
+    "max_travel": 0.2323,
+    "top": {
+      "ArmLower.R": 0.2323,
+      "Tail3": 0.0918,
+      "Tail4": 0.0522,
+      "Tail2": 0.028
+    }
+  },
+  "walk_check": {
+    "max_travel": 0.1865,
+    "top": {
+      "Tail4": 0.1865,
+      "LegLower.R": 0.0862,
+      "Tail3": 0.0814,
+      "Braid2.L": 0.0589
+    }
+  },
+  "tailwag_check": {
+    "max_travel": 0.0743,
+    "top": {
+      "Tail4": 0.0743,
+      "ArmLower.L": 0.0325,
+      "ArmUpper.L": 0.0238,
+      "Tail3": 0.0216
+    }
+  },
+  "ok": true
+}
