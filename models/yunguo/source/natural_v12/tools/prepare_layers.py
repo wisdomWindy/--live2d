@@ -42,6 +42,93 @@ def stack(images):
     return base
 
 
+def repair_tail_under_arm(tail_img, arm_img):
+    """Remove the old arm fringe from the tail and repair the hidden tail.
+
+    The source art's tail layer was cut around the resting arm with a few
+    pixels of the paw/sleeve (and the old arm silhouette) left behind.  When
+    the arm is raised those leftovers become a second, ghost hand.  Remove them
+    from the tail and inpaint the tail behind the arm.  The arm layer keeps its
+    own clean artwork; the rest pose only loses the redundant ghost fringe.
+    Returns the repaired tail.
+    """
+    tail = np.array(tail_img.convert("RGBA"))
+    arm = np.array(arm_img.convert("RGBA"))
+    height, width = tail.shape[:2]
+    alpha = (tail[..., 3] > 16).astype(np.uint8)
+    arm_alpha = (arm[..., 3] > 16).astype(np.uint8)
+    if not alpha.any() or not arm_alpha.any():
+        return tail_img
+
+    # The tail is a big oval on the right; convex hull of every tail pixel in
+    # its lower half gives the plausible silhouette hidden by the arm.  (The
+    # small disconnected light pixels are the old paw fringe and must be
+    # included, otherwise the hull would cut them off.)
+    yy, xx = np.nonzero(alpha)
+    select = yy > 900
+    if select.sum() < 100:
+        return tail_img
+    hull = cv2.convexHull(np.column_stack([xx[select], yy[select]]).astype(np.int32))
+    hullmask = np.zeros((height, width), np.uint8)
+    cv2.fillConvexPoly(hullmask, hull, 1)
+
+    # Light cream pixels and the dark outline near the cut are the old hand.
+    arm_zone = cv2.dilate(
+        arm_alpha, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (81, 81))) > 0
+    rgb = tail[..., :3].astype(np.int16)
+    mx, mn = rgb.max(axis=2), rgb.min(axis=2)
+    light = (mx > 130) & ((mx - mn) < 85)
+    light_ghost = (tail[..., 3] > 8) & light & arm_zone & (hullmask > 0)
+    near = cv2.dilate(
+        (light_ghost | (arm_alpha > 0)).astype(np.uint8),
+        cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21))) > 0
+    dark_ghost = ((tail[..., 3] > 8) & (mx < 150) & arm_zone
+                  & (hullmask > 0) & near)
+    ghost = light_ghost | dark_ghost
+    if not ghost.any():
+        return tail_img
+    ghost = (cv2.dilate(ghost.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) \
+            & (tail[..., 3] > 8) & arm_zone & (hullmask > 0)
+
+    mask = (((arm_alpha > 0) | ghost) & (hullmask > 0)).astype(np.uint8)
+    new_alpha = np.maximum(alpha, mask)
+
+    ys, xs = np.nonzero(hullmask)
+    x0 = max(0, int(xs.min()) - 20)
+    y0 = max(0, int(ys.min()) - 20)
+    x1 = min(width, int(xs.max()) + 21)
+    y1 = min(height, int(ys.max()) + 21)
+    crop_rgb = tail[y0:y1, x0:x1, :3].copy()
+    crop_mask = mask[y0:y1, x0:x1]
+    crop_old_alpha = alpha[y0:y1, x0:x1]
+    crop_new_alpha = new_alpha[y0:y1, x0:x1]
+    mean_rgb = tail[..., :3][alpha > 0].mean(axis=0).astype(np.uint8)
+    crop_rgb[crop_old_alpha == 0] = mean_rgb
+
+    # Shift-map texture synthesis gives the hidden tail real fur strokes.
+    # xphoto's mask uses 255 for known pixels and 0 for pixels to fill.
+    try:
+        lab = cv2.cvtColor(crop_rgb, cv2.COLOR_RGB2Lab)
+        valid = (((crop_old_alpha > 0) & (crop_mask == 0)).astype(np.uint8) * 255)
+        lab_out = np.zeros_like(lab)
+        cv2.xphoto.inpaint(lab, valid, lab_out, cv2.xphoto.INPAINT_SHIFTMAP)
+        filled = cv2.cvtColor(lab_out, cv2.COLOR_Lab2RGB)
+    except Exception:
+        filled = cv2.inpaint(crop_rgb, crop_mask, 7, cv2.INPAINT_TELEA)
+
+    tail_new = tail.copy()
+    crop_out = tail[y0:y1, x0:x1, :3].copy()
+    crop_out[crop_mask > 0] = filled[crop_mask > 0]
+    tail_new[y0:y1, x0:x1, :3] = crop_out
+    # Keep every untouched alpha value (including anti-aliased tail and white
+    # tip edges) exactly as it was; only the pixels hidden by the arm get
+    # newly painted tail pixels.
+    crop_alpha = tail_new[y0:y1, x0:x1, 3].copy()
+    crop_alpha[crop_mask > 0] = (crop_new_alpha[crop_mask > 0] * 255).astype(np.uint8)
+    tail_new[y0:y1, x0:x1, 3] = crop_alpha
+    return Image.fromarray(tail_new, "RGBA")
+
+
 def bezier_points(p0, p1, p2, steps=160):
     out = []
     for i in range(steps + 1):
@@ -323,6 +410,13 @@ def main():
         "cheek-l": layers["cheek_R"],
         "cheek-r": layers["cheek_L"],
     }
+    # The source tail layer was cut around the resting screen-right arm and
+    # still contains a few pixels of that hand / its old silhouette.  Repair
+    # the tail behind the arm so raising the arm neither reveals a second hand
+    # nor leaves a hole in the tail.  The arm layer itself stays clean.
+    for arm_key in ("arm-r", "arm-l"):
+        grouped["tail"] = repair_tail_under_arm(grouped["tail"], grouped[arm_key])
+
     # Eyes: split painted iris + highlights from the eye-white/lash base.
     # (screen right eye = character's left, hence -l)
     base_l, iris_l = split_iris(layers["eye_R"], (589, 523, 57, 64))
@@ -397,12 +491,17 @@ def main():
         "eyebrow-l", "eyebrow-r",
     ]
 
-    # Underpaint: an inset copy of the complete rest-pose picture, placed at
-    # the very back.  It is invisible at rest, and fills any pixel that can
-    # open between layers when the tail/braids/head move relative to the body
-    # (the original split shares some pixels across layers, so a moving layer
-    # can otherwise uncover white).
-    rest_rgba = stack([grouped[n] for n in base_order if n not in ("eye-lid-l", "eye-lid-r")])
+    # Underpaint: an inset copy of the rest-pose picture, placed at the very
+    # back.  It is invisible at rest, and fills any pixel that can open between
+    # layers when the tail/braids/head move relative to the body.
+    #
+    # Arms MUST NOT be part of the underpaint: they travel up to 55 degrees at
+    # the shoulder, so a rest-pose arm left in the backdrop would remain behind
+    # as a ghost pair of arms/hands after the real arms are raised.  With the
+    # arms excluded, a raised arm exposes the tail/body/background that was
+    # actually behind it, not a duplicate of itself.
+    rest_rgba = stack([grouped[n] for n in base_order
+                       if n not in ("eye-lid-l", "eye-lid-r", "arm-r", "arm-l")])
     rest_arr = np.asarray(rest_rgba).copy()
     # Painted back/side hair layers: copies of the rest-pose crown, placed
     # behind the front hair/ears/face.  Hidden at rest; visible as hair depth

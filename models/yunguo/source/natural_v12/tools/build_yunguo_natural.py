@@ -604,7 +604,7 @@ def reports(built):
         "parts": int(model.part_count),
         "drawables": int(model.drawable_count),
         "core_vertices": int(sum(len(v) for v in model.vertices_px())),
-        "triangles": 12174,
+        "triangles": 12080,
         "warps": 13,
         "rotations": 5,
         "moc_bytes": os.path.getsize(built.model3_path.replace(".model3.json", ".moc3")),
