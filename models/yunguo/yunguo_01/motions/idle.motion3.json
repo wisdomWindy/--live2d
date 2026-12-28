@@ -4,10 +4,10 @@
     "Duration": 3.0,
     "Fps": 30.0,
     "Loop": true,
-    "AreBeziersRestricted": false,
+    "AreBeziersRestricted": true,
     "CurveCount": 3,
-    "TotalSegmentCount": 9,
-    "TotalPointCount": 15,
+    "TotalSegmentCount": 6,
+    "TotalPointCount": 9,
     "UserDataCount": 0,
     "TotalUserDataSize": 0
   },
@@ -16,7 +16,7 @@
       "Target": "Parameter",
       "Id": "ParamBreath",
       "Segments": [
-        0,
+        0.0,
         0.5,
         0,
         1.5,
@@ -30,28 +30,28 @@
       "Target": "Parameter",
       "Id": "ParamBodyAngleX",
       "Segments": [
-        0,
-        0,
+        0.0,
+        0.0,
         0,
         1.5,
         0.8,
         0,
         3.0,
-        0
+        0.0
       ]
     },
     {
       "Target": "Parameter",
       "Id": "ParamBodyAngleY",
       "Segments": [
-        0,
-        0,
+        0.0,
+        0.0,
         0,
         1.5,
         0.3,
         0,
         3.0,
-        0
+        0.0
       ]
     }
   ]

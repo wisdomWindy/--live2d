@@ -26,6 +26,38 @@
       {
         "Name": "expr_shy",
         "File": "expressions/expr_shy.exp3.json"
+      },
+      {
+        "Name": "expr_angry",
+        "File": "expressions/expr_angry.exp3.json"
+      },
+      {
+        "Name": "expr_sad",
+        "File": "expressions/expr_sad.exp3.json"
+      },
+      {
+        "Name": "expr_wink",
+        "File": "expressions/expr_wink.exp3.json"
+      },
+      {
+        "Name": "expr_sleepy",
+        "File": "expressions/expr_sleepy.exp3.json"
+      },
+      {
+        "Name": "expr_think",
+        "File": "expressions/expr_think.exp3.json"
+      },
+      {
+        "Name": "expr_excited",
+        "File": "expressions/expr_excited.exp3.json"
+      },
+      {
+        "Name": "expr_pout",
+        "File": "expressions/expr_pout.exp3.json"
+      },
+      {
+        "Name": "expr_curious",
+        "File": "expressions/expr_curious.exp3.json"
       }
     ],
     "Motions": {
@@ -48,6 +80,55 @@
           "File": "motions/shake_head.motion3.json",
           "FadeInTime": 0.2,
           "FadeOutTime": 0.2
+        }
+      ],
+      "Wave": [
+        {
+          "File": "motions/wave.motion3.json",
+          "FadeInTime": 0.2,
+          "FadeOutTime": 0.25
+        }
+      ],
+      "Nod": [
+        {
+          "File": "motions/nod.motion3.json",
+          "FadeInTime": 0.18,
+          "FadeOutTime": 0.2
+        }
+      ],
+      "AngryShake": [
+        {
+          "File": "motions/angry_shake.motion3.json",
+          "FadeInTime": 0.15,
+          "FadeOutTime": 0.2
+        }
+      ],
+      "Dance": [
+        {
+          "File": "motions/dance.motion3.json",
+          "FadeInTime": 0.3,
+          "FadeOutTime": 0.3
+        }
+      ],
+      "Yawn": [
+        {
+          "File": "motions/yawn.motion3.json",
+          "FadeInTime": 0.3,
+          "FadeOutTime": 0.35
+        }
+      ],
+      "LookAround": [
+        {
+          "File": "motions/look_around.motion3.json",
+          "FadeInTime": 0.2,
+          "FadeOutTime": 0.2
+        }
+      ],
+      "Excited": [
+        {
+          "File": "motions/excited.motion3.json",
+          "FadeInTime": 0.15,
+          "FadeOutTime": 0.25
         }
       ]
     }
