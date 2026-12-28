@@ -20,7 +20,7 @@
 - **已重建交付**：model/vts/yunguo_01–04/ 与 model/VTS模型包_全套.zip（17,432,900 B，78 文件）已同步上述最新 moc3。
 - **已全部完成**：5 套模型（基础版 + outfit01–04）均已在 Cubism Editor 5.3.05 FREE 内完成 27/27 个标准参数关键帧绑定并导出 SDK 4.2 moc3，VTS 包与 zip 已同步更新。已知限制：FREE 版每个变形器最多 2 个参数，部分对称参数（如左右眼、左右眉）为单侧位移或共用变形器近似；5 套模型均未生成 physics3 物理。
 - **换装方式**：VTS 单模型只读一个 moc3，换装仍通过模型列表切换 yunguo_01–04，挂件为 items/ 独立 PNG。
-- **工程目录**：model/outfits/outfit01–04/yunguo_0X.cmo3 为各自最新工程；绑定验证结果见 	ools/v4_work/verify_01..04.json。
+- **工程目录**：model/outfits/outfit01–04/yunguo_0X.cmo3 为各自工程；当前 v12 的验证结果见 `docs/diagnostics/v5_natural/summary.json`（旧版临时工作目录与验证文件已清理）。
 
 
 

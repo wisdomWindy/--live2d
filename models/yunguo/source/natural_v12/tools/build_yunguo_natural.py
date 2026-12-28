@@ -65,12 +65,16 @@ BREATH_PIVOT_Y = 1688.0
 BREATH_SCALE = 0.008
 
 TUNING = Tuning(
-    turn_face_middle=(24.0, 12.0),
-    turn_face_edge=(4.0, 2.0),
-    turn_squeeze=0.035,
-    turn_nose_extra=(5.0, 3.0),
-    turn_hair=(30.0, 15.0),
-    turn_back=(-8.0, -4.0),
+    # VTube Studio tracking typically sends about half of the full range for a
+    # natural left/right glance.  v12 used very small shifts (about 12 px at
+    # +/-15), so head yaw was barely visible.  These amplitudes make a half-turn
+    # clearly readable while keeping the head sheet continuous.
+    turn_face_middle=(48.0, 26.0),
+    turn_face_edge=(10.0, 5.0),
+    turn_squeeze=0.060,
+    turn_nose_extra=(10.0, 5.0),
+    turn_hair=(46.0, 22.0),
+    turn_back=(-14.0, -7.0),
     turn_neck=0.0,
     hair_hang=300.0,
     tilt_angle=4.0,
