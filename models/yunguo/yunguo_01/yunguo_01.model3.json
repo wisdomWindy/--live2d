@@ -3,7 +3,7 @@
   "FileReferences": {
     "Moc": "yunguo_01.moc3",
     "Textures": [
-      "yunguo_01.2048/texture_00.png"
+      "yunguo_01.4096/texture_00.png"
     ],
     "DisplayInfo": "yunguo_01.cdi3.json",
     "Expressions": [
@@ -130,8 +130,16 @@
           "FadeInTime": 0.15,
           "FadeOutTime": 0.25
         }
+      ],
+      "Greet": [
+        {
+          "File": "motions/wave.motion3.json",
+          "FadeInTime": 0.2,
+          "FadeOutTime": 0.25
+        }
       ]
-    }
+    },
+    "Physics": "yunguo_01.physics3.json"
   },
   "Groups": [
     {

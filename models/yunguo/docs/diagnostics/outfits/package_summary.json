@@ -1,0 +1,88 @@
+{
+  "zip": "model/VTS模型包_全套.zip",
+  "zip_bytes": 35530465,
+  "zip_sha256": "5c368215db7ccbe85385816ae0dd59f255061ed120bd8cd8ec9a4663ee7d4703",
+  "entries": 173,
+  "largest_entry": {
+    "bytes": 7069289,
+    "name": "yunguo_03/yunguo_03.4096/texture_00.png"
+  },
+  "items": 17,
+  "models": [
+    {
+      "name": "yunguo",
+      "moc3_bytes": 719232,
+      "texture": "yunguo.4096/texture_00.png",
+      "parameters": 33,
+      "expressions": 13,
+      "motions": 11,
+      "motion_curves": 96,
+      "atlas": [
+        4096,
+        4096
+      ],
+      "preset": "yunguo.vtube.json",
+      "idle_animation": true
+    },
+    {
+      "name": "yunguo_01",
+      "moc3_bytes": 716800,
+      "texture": "yunguo_01.4096/texture_00.png",
+      "parameters": 33,
+      "expressions": 13,
+      "motions": 11,
+      "motion_curves": 96,
+      "atlas": [
+        4096,
+        4096
+      ],
+      "preset": "yunguo_01.vtube.json",
+      "idle_animation": true
+    },
+    {
+      "name": "yunguo_02",
+      "moc3_bytes": 736512,
+      "texture": "yunguo_02.4096/texture_00.png",
+      "parameters": 33,
+      "expressions": 13,
+      "motions": 11,
+      "motion_curves": 96,
+      "atlas": [
+        4096,
+        4096
+      ],
+      "preset": "yunguo_02.vtube.json",
+      "idle_animation": true
+    },
+    {
+      "name": "yunguo_03",
+      "moc3_bytes": 737280,
+      "texture": "yunguo_03.4096/texture_00.png",
+      "parameters": 33,
+      "expressions": 13,
+      "motions": 11,
+      "motion_curves": 96,
+      "atlas": [
+        4096,
+        4096
+      ],
+      "preset": "yunguo_03.vtube.json",
+      "idle_animation": true
+    },
+    {
+      "name": "yunguo_04",
+      "moc3_bytes": 725696,
+      "texture": "yunguo_04.4096/texture_00.png",
+      "parameters": 33,
+      "expressions": 13,
+      "motions": 11,
+      "motion_curves": 96,
+      "atlas": [
+        4096,
+        4096
+      ],
+      "preset": "yunguo_04.vtube.json",
+      "idle_animation": true
+    }
+  ]
+}
