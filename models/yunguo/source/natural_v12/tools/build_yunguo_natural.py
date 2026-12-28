@@ -1,0 +1,615 @@
+# -*- coding: utf-8 -*-
+"""Build "yunguo_natural": a coherent, VTube Studio-ready Live2D rig.
+
+This is the v5 builder.  It uses the open-source Al2d toolchain
+(https://github.com/handsomepwy/Al2d) to write a real Cubism project and convert
+it to moc3, then adds a character-specific rig:
+
+  * one coherent head sheet (ears + hair + face) that turns as a gently domed
+    sheet and tilts around the neck, never splitting into rigid pieces
+  * one coherent body sheet, a separate swinging tail, two swaying braids
+  * real eyelid and mouth covers (painted in prepare_layers.py) that wipe
+    smoothly via multi-key ArtMesh keyforms, so blinking and lip sync show
+    closed-eye and closed-mouth art instead of squashing the open features
+  * a subtle whole-character body sway + breathing scale around the feet
+  * physics for the tail and braids
+
+Environment:
+    AL2D_ROOT  folder of the Al2d checkout (contains al2d/, al2d.toml)
+    AL2D_CONFIG path to al2d.toml (Umamo, JDK, Cubism Core, VTS models)
+
+Run from the project root:
+    python tools/v5_work/build_yunguo_natural.py [--install]
+"""
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+AL2D_ROOT = os.environ.get("AL2D_ROOT", str(ROOT / "tools" / "vendor" / "Al2d"))
+if AL2D_ROOT not in sys.path:
+    sys.path.insert(0, AL2D_ROOT)
+os.environ.setdefault("PYTHONPATH", AL2D_ROOT)
+
+from al2d import l2dcore, physics, rigkit  # noqa: E402
+from al2d.cmo3writer import Rotation  # noqa: E402
+from al2d.rigkit import (STANDARD_PARAMETERS, Head, Tuning, add_axis, box_around, drawn_box,  # noqa: E402
+                         rig_sway, rig_turn)
+
+NAME = "yunguo_natural"
+PSD = ROOT / "model" / "v5" / "yunguo_natural_layers.psd"
+BUILD_DIR = ROOT / "tools" / "v5_work" / "build"
+FINAL_MODEL_DIR = ROOT / "model" / "vts" / NAME
+FINAL_CMO3 = ROOT / "model" / "v5" / f"{NAME}.cmo3"
+CHECK_DIR = ROOT / "docs" / "diagnostics" / "v5_natural"
+
+HEAD_LAYERS = [
+    "front hair", "hair-back", "hair-side-l", "hair-side-r", "ear-l", "ear-r", "face", "braid-l", "braid-r",
+    "eyewhite-l", "iris-l", "eyewhite-r", "iris-r", "nose", "mouth", "cheek-l", "cheek-r",
+    "eye-lid-l", "eye-lid-r", "mouth-close", "eyebrow-l", "eyebrow-r",
+]
+FACE_LAYERS = [
+    "face", "eyelid-skin-l", "eyelid-skin-r", "eyewhite-l", "iris-l", "eyewhite-r", "iris-r", "nose",
+    "mouth-skin", "mouth-inner", "mouth-teeth", "mouth-tongue",
+    "cheek-l", "cheek-r", "eye-lid-l", "eye-lid-r", "mouth-close", "mouth-o",
+    "eyebrow-l", "eyebrow-r",
+]
+BACKHEAD_LAYERS = ["ear-l", "ear-r", "braid-l", "braid-r", "hair-side-l", "hair-side-r"]
+MOUTH_CX = 466.5
+BREATH_PIVOT_Y = 1688.0
+BREATH_SCALE = 0.008
+
+TUNING = Tuning(
+    turn_face_middle=(24.0, 12.0),
+    turn_face_edge=(4.0, 2.0),
+    turn_squeeze=0.035,
+    turn_nose_extra=(5.0, 3.0),
+    turn_hair=(30.0, 15.0),
+    turn_back=(-8.0, -4.0),
+    turn_neck=0.0,
+    hair_hang=300.0,
+    tilt_angle=4.0,
+    tilt_pivot=0.09,
+)
+
+# Standard Cubism tracking/shape parameters + two shoulder rotation parameters.
+PARAMS = list(STANDARD_PARAMETERS) + [
+    ("ParamArmL", "Arm L", -10.0, 10.0, 0.0, "NONE"),
+    ("ParamArmR", "Arm R", -10.0, 10.0, 0.0, "NONE"),
+    ("ParamArmLElbow", "Arm L Elbow", -10.0, 10.0, 0.0, "NONE"),
+    ("ParamArmLWrist", "Arm L Wrist", -10.0, 10.0, 0.0, "NONE"),
+    ("ParamArmRElbow", "Arm R Elbow", -10.0, 10.0, 0.0, "NONE"),
+    ("ParamArmRWrist", "Arm R Wrist", -10.0, 10.0, 0.0, "NONE"),
+]
+
+
+def squash_mesh(mesh, parameter, pivot_y):
+    """Squash an open feature vertically toward `pivot_y` as the parameter closes.
+
+    parameter=0 -> collapsed to the pivot (hidden)
+    parameter=1 -> the drawn, open shape
+    """
+    rest = mesh.vertices.astype(np.float64).copy()
+    ys = rest[:, 1]
+    closed = rest.copy()
+    closed[:, 1] = pivot_y + (ys - pivot_y) * 0.002
+    mesh.bind(parameter, [0.0, 1.0])
+    mesh.set_form(0, closed)
+    mesh.set_form(1, rest)
+
+
+def bind_line_reveal(mesh, parameter, pivot_y, hold_until=0.35, gone_at=0.65):
+    """Closed-eye/mouth line: full while closed, then shrinks away as the feature opens.
+
+    The keys hold the line at the closed pose up to `hold_until`, shrink it to
+    the pivot by `gone_at`, and keep it collapsed afterwards, so the lash line
+    never draws across a mostly-open eye.
+    """
+    rest = mesh.vertices.astype(np.float64).copy()
+    ys = rest[:, 1]
+    collapsed = rest.copy()
+    collapsed[:, 1] = pivot_y
+    keys = [0.0, hold_until, gone_at, 1.0]
+    mesh.bind(parameter, keys)
+    mesh.set_form(0, rest)
+    mesh.set_form(1, rest)
+    mesh.set_form(2, collapsed)
+    mesh.set_form(3, collapsed)
+
+
+def bind_iris(mesh, open_param, gaze_x_param, gaze_y_param, pivot_y,
+              reach_x=6.5, reach_y=4.0):
+    """Movable iris + highlights: follows gaze, and squashes with the eye on blink."""
+    rest = mesh.vertices.astype(np.float64).copy()
+    mesh.bind(open_param, [0.0, 1.0])
+    mesh.bind(gaze_x_param, [-1.0, 0.0, 1.0])
+    mesh.bind(gaze_y_param, [-1.0, 0.0, 1.0])
+    # binding ranges: open (2), gaze X (3), gaze Y (3); first binding varies fastest
+    for iopen, factor in enumerate((0.002, 1.0)):
+        for ix, dx in enumerate((-reach_x, 0.0, reach_x)):
+            for iy, dy in enumerate((reach_y, 0.0, -reach_y)):   # +Y = look up (canvas y down)
+                shape = rest.copy()
+                shape[:, 0] += dx
+                shape[:, 1] = pivot_y + (shape[:, 1] + dy - pivot_y) * factor
+                mesh.set_form((iopen, ix, iy), shape)
+
+
+def bind_eye_smile(eye_base, iris, line, smile_param, pivot_y):
+    """EyeSmile closes the open eye into the painted happy-lash arc.
+
+    At EyeSmile=1 the eye base and iris squash shut exactly like a blink and
+    the lash line stays fully visible at every EyeOpen value, giving a real
+    smiling-eye shape.  EyeSmile also works while EyeOpen is partially closed.
+    """
+    def squash(shape):
+        out = np.asarray(shape, np.float64).copy()
+        out[:, 1] = pivot_y + (out[:, 1] - pivot_y) * 0.002
+        return out
+
+    closed_arc = line.vertices.astype(np.float64).copy()
+    add_axis(eye_base, smile_param, [0.0, 1.0],
+             lambda shape, key, values: squash(shape) if float(key) >= 1.0 else shape)
+    add_axis(iris, smile_param, [0.0, 1.0],
+             lambda shape, key, values: squash(shape) if float(key) >= 1.0 else shape)
+    add_axis(line, smile_param, [0.0, 1.0],
+             lambda shape, key, values: closed_arc.copy() if float(key) >= 1.0 else shape)
+
+
+def bind_brows(mesh, parameter, up=7.0, down=7.0):
+    rest = mesh.vertices.astype(np.float32).copy()
+    mesh.bind(parameter, [-1.0, 0.0, 1.0])
+    lower = rest.copy()
+    lower[:, 1] += down
+    higher = rest.copy()
+    higher[:, 1] -= up
+    mesh.set_form(0, lower)
+    mesh.set_form(1, rest)
+    mesh.set_form(2, higher)
+
+
+def bind_mouth_form(mouth_parts, mouth_close, mouth_o, parameter):
+    """MouthForm (-1 pout .. +1 wide smile) for the open mouth and closed line."""
+    def mouth_shape(shape, key, values):
+        out = np.asarray(shape, np.float64).copy()
+        width = {-1.0: 0.88, 0.0: 1.0, 1.0: 1.10}[float(key)]
+        out[:, 0] = MOUTH_CX + (out[:, 0] - MOUTH_CX) * width
+        if float(key) < 0:
+            t = np.clip(np.abs(out[:, 0] - MOUTH_CX) / 85.0, 0.0, 1.0)
+            out[:, 1] += 2.0 * t * t
+        elif float(key) > 0:
+            t = np.clip(np.abs(out[:, 0] - MOUTH_CX) / 85.0, 0.0, 1.0)
+            out[:, 1] -= 1.5 * t * t
+        return out
+
+    def line_shape(shape, key, values):
+        out = np.asarray(shape, np.float64).copy()
+        t = np.clip(np.abs(out[:, 0] - MOUTH_CX) / 70.0, 0.0, 1.0) ** 1.5
+        if float(key) > 0:
+            out[:, 1] -= 3.5 * t            # corners lift: a wider smile
+        elif float(key) < 0:
+            out[:, 1] += 4.5 * t            # corners drop: a pout
+            out[:, 0] = MOUTH_CX + (out[:, 0] - MOUTH_CX) * 0.92
+        return out
+
+    for mesh in mouth_parts:
+        add_axis(mesh, parameter, [-1.0, 0.0, 1.0], mouth_shape)
+    add_axis(mouth_o, parameter, [-1.0, 0.0, 1.0], mouth_shape)
+    add_axis(mouth_close, parameter, [-1.0, 0.0, 1.0], line_shape)
+
+
+def squash_mesh_keys(mesh, parameter, pivot_y, keys, factors):
+    rest = mesh.vertices.astype(np.float64).copy()
+    mesh.bind(parameter, keys)
+    for index, factor in enumerate(factors):
+        shape = rest.copy()
+        shape[:, 1] = pivot_y + (shape[:, 1] - pivot_y) * factor
+        mesh.set_form(index, shape)
+
+
+def rig_topknot(project, parameter, mesh, amount=5.0):
+    """A small warp for the top hair bun: its base stays on the head, its crown sways."""
+    box = box_around(mesh.vertices)
+    warp = project.add_warp("sw_hair_front", "WarpHairFront", box, cols=8, rows=8)
+    warp.bind(parameter, [-1.0, 0.0, 1.0])
+    left, top, right, bottom = drawn_box(mesh)
+    x, y = warp.rest[..., 0], warp.rest[..., 1]
+    depth = np.clip((bottom - y) / max(bottom - top, 1.0), 0.0, 1.0) ** 1.6
+    for index, sign in ((0, -1.0), (2, 1.0)):
+        form = warp.rest.copy()
+        form[..., 0] += sign * amount * depth
+        warp.set_form(index, form)
+    mesh.parent = warp
+    return warp
+
+
+def breath_shape(shape, key, values):
+    out = np.asarray(shape, np.float64).copy()
+    out[..., 1] = BREATH_PIVOT_Y + (out[..., 1] - BREATH_PIVOT_Y) * (1.0 + BREATH_SCALE * float(key))
+    return out
+
+
+def bind_breath_mesh(mesh, parameter):
+    """Breathing scale for a root mesh whose parent stays at rest (body/backdrop/tail)."""
+    rest = mesh.vertices.astype(np.float64).copy()
+    mesh.bind(parameter, [0.0, 0.5, 1.0])
+    for index, key in enumerate((0.0, 0.5, 1.0)):
+        mesh.set_form(index, breath_shape(rest, key, ()))
+
+
+def rig(project, meshes, P, size):
+    # ---- eyes: squash the open eye closed + reveal the painted lash line ----
+    squash_mesh(meshes["eyewhite-l"], P["ParamEyeLOpen"], pivot_y=555.0)
+    bind_iris(meshes["iris-l"], P["ParamEyeLOpen"], P["ParamEyeBallX"], P["ParamEyeBallY"], pivot_y=555.0)
+    bind_line_reveal(meshes["eye-lid-l"], P["ParamEyeLOpen"], pivot_y=555.0,
+                     hold_until=0.35, gone_at=0.65)
+    bind_eye_smile(meshes["eyewhite-l"], meshes["iris-l"], meshes["eye-lid-l"],
+                   P["ParamEyeLSmile"], pivot_y=555.0)
+    squash_mesh(meshes["eyewhite-r"], P["ParamEyeROpen"], pivot_y=561.0)
+    bind_iris(meshes["iris-r"], P["ParamEyeROpen"], P["ParamEyeBallX"], P["ParamEyeBallY"], pivot_y=561.0)
+    bind_line_reveal(meshes["eye-lid-r"], P["ParamEyeROpen"], pivot_y=561.0,
+                     hold_until=0.35, gone_at=0.65)
+    bind_eye_smile(meshes["eyewhite-r"], meshes["iris-r"], meshes["eye-lid-r"],
+                   P["ParamEyeRSmile"], pivot_y=561.0)
+
+    # ---- mouth: open art grows downward, closed smile line hands over --------
+    # Closed -> small 'o' (mouth-o layer) -> wide open 'a' (skin/inner/teeth/tongue).
+    mouth_parts = [meshes[n] for n in ("mouth-skin", "mouth-inner", "mouth-teeth", "mouth-tongue")]
+    for mesh in mouth_parts:
+        squash_mesh_keys(mesh, P["ParamMouthOpenY"], 600.0,
+                         [0.0, 0.28, 0.40, 0.58, 0.80, 1.0],
+                         [0.002, 0.002, 0.12, 0.52, 0.86, 1.0])
+    squash_mesh_keys(meshes["mouth-o"], P["ParamMouthOpenY"], 628.0,
+                     [0.0, 0.10, 0.24, 0.37, 0.48, 1.0],
+                     [0.002, 0.58, 1.0, 1.0, 0.002, 0.002])
+    bind_line_reveal(meshes["mouth-close"], P["ParamMouthOpenY"], pivot_y=619.0,
+                     hold_until=0.15, gone_at=0.45)
+    bind_mouth_form(mouth_parts, meshes["mouth-close"], meshes["mouth-o"], P["ParamMouthForm"])
+
+    # ---- brows: small, symmetric raise/lower ---------------------------------
+    bind_brows(meshes["eyebrow-l"], P["ParamBrowLY"])
+    bind_brows(meshes["eyebrow-r"], P["ParamBrowRY"])
+
+    # ---- braids: gentle sway, each fixed at its top --------------------------
+    braid_top = min(drawn_box(meshes["braid-l"])[1], drawn_box(meshes["braid-r"])[1])
+    braid_bottom = max(drawn_box(meshes["braid-l"])[3], drawn_box(meshes["braid-r"])[3])
+    rig_sway(project, P["ParamHairSide"], "sw_braids", "WarpHairBraids",
+             [meshes["braid-l"], meshes["braid-r"]], 6.5, braid_top, braid_bottom,
+             cols=6, rows=12, power=1.8)
+    rig_sway(project, P["ParamHairSide"], "sw_hair_sides", "WarpHairSides",
+             [meshes["hair-side-l"], meshes["hair-side-r"]], 8.0, 40.0, 395.0,
+             cols=8, rows=10, power=1.5)
+
+    # ---- top hair bun: independent sway + its own depth layer -----------------
+    rig_topknot(project, P["ParamHairFront"], meshes["front hair"], amount=5.0)
+
+    # ---- head: layered depth (front hair / face / ears+braids) ---------------
+    head = Head(meshes, TUNING, neck_bottom=748.0, hair_pinned=False)
+    eyes = [drawn_box(meshes[n]) for n in ("eyewhite-l", "eyewhite-r")]
+    eye_level = float(np.mean([(b[1] + b[3]) / 2.0 for b in eyes]))
+    face = drawn_box(meshes["face"])
+    # The right ear of the artwork is wide, so bbox centre is not the face
+    # centre.  Use the midpoint between the two eyes for turns and tilts.
+    head.centre = np.float64([469.0, eye_level])
+    head.radius = np.float64([330.0, (head.chin - eye_level) * 1.22])
+    head.y_centre = eye_level
+    head.hair_centre = np.float64([469.0, (head.hair_top + head.chin) / 2.0])
+    head.hair_radius = np.float64([345.0, (head.chin - head.hair_top) / 2.0])
+
+    turn_face = rig_turn(project, P, "turn_face", "WarpTurnFace",
+                         [meshes[n] for n in FACE_LAYERS], head.skin_shift,
+                         cols=16, rows=16)
+    turn_hair = rig_turn(project, P, "turn_hair", "WarpTurnHair",
+                         [meshes["front hair"]], head.hair_shift,
+                         cols=10, rows=10)
+    back_shift = lambda points, x, y: head.skin_shift(points, x, y) * 0.62
+    turn_backhead = rig_turn(project, P, "turn_backhead", "WarpTurnBackHead",
+                             [meshes[n] for n in BACKHEAD_LAYERS], back_shift,
+                             cols=12, rows=12)
+    turn_hair_back = rig_turn(project, P, "turn_hair_back", "WarpTurnHairBack",
+                              [meshes["hair-back"]], head.back_shift,
+                              cols=10, rows=8)
+
+    # ---- breathing: scale the head warps and root meshes around the feet -----
+    # (Umamo drops scale-only rotation keyforms, so breathing is authored as
+    # real keyforms on objects that already export correctly.)
+    for warp in (turn_face, turn_hair, turn_backhead, turn_hair_back):
+        add_axis(warp, P["ParamBreath"], [0.0, 0.5, 1.0], breath_shape)
+    bind_breath_mesh(meshes["body"], P["ParamBreath"])
+    bind_breath_mesh(meshes["backdrop"], P["ParamBreath"])
+    bind_breath_mesh(meshes["tail"], P["ParamBreath"])
+
+    tilt_pivot = (float(head.centre[0]), float(head.chin + 0.015 * (head.chin - head.face_top)))
+    tilt = project.add_rotation("tilt_head", "RotationHeadTilt", tilt_pivot, handle=220.0)
+    tilt.bind(P["ParamAngleZ"], [-30.0, 0.0, 30.0])
+    tilt.set_form(0, Rotation.form(tilt_pivot, -TUNING.tilt_angle))
+    tilt.set_form(1, Rotation.form(tilt_pivot, 0.0))
+    tilt.set_form(2, Rotation.form(tilt_pivot, TUNING.tilt_angle))
+    for warp in (turn_face, turn_hair, turn_backhead, turn_hair_back):
+        warp.parent = tilt
+
+    # ---- body, tail and root sway (Z / X / Y) --------------------------------
+    root_pivot = (480.0, 1688.0)
+    root_z = project.add_rotation("root_sway_z", "RotationRootSwayZ", root_pivot, handle=260.0)
+    root_z.bind(P["ParamBodyAngleZ"], [-10.0, 0.0, 10.0])
+    root_z.set_form(0, Rotation.form(root_pivot, -1.0))
+    root_z.set_form(1, Rotation.form(root_pivot, 0.0))
+    root_z.set_form(2, Rotation.form(root_pivot, 1.0))
+
+    root_x = project.add_rotation("root_lean_x", "RotationRootLeanX", root_pivot, handle=260.0, parent=root_z)
+    root_x.bind(P["ParamBodyAngleX"], [-10.0, 0.0, 10.0])
+    for index, angle in enumerate((-0.8, 0.0, 0.8)):
+        root_x.set_form(index, Rotation.form(root_pivot, angle))
+
+    root = project.add_rotation("root_lean_y", "RotationRootLeanY", root_pivot, handle=260.0, parent=root_x)
+    root.bind(P["ParamBodyAngleY"], [-10.0, 0.0, 10.0])
+    for index, angle in enumerate((-0.45, 0.0, 0.45)):
+        root.set_form(index, Rotation.form(root_pivot, angle))
+
+    tilt.parent = root
+    meshes["backdrop"].parent = root
+    meshes["body"].parent = root
+    meshes["gourd"].parent = root
+
+    # ---- arms: three-joint chains (shoulder -> elbow -> wrist) ---------------
+    def joint(name, deformer_id, pivot, parameter, angles, parent, handle):
+        rot = project.add_rotation(name, deformer_id, pivot, handle=handle, parent=parent)
+        rot.bind(parameter, [-10.0, 0.0, 10.0])
+        for index, angle in enumerate(angles):
+            rot.set_form(index, Rotation.form(pivot, angle))
+        return rot
+
+    # character's right arm (screen left)
+    arm_r_upper = joint("arm_r_upper", "RotationArmRUpper", (345.0, 890.0), P["ParamArmR"],
+                        (-16.0, 0.0, 16.0), root, 220.0)
+    arm_r_lower = joint("arm_r_lower", "RotationArmRLower", (221.0, 935.0), P["ParamArmRElbow"],
+                        (-14.0, 0.0, 14.0), arm_r_upper, 170.0)
+    arm_r_hand = joint("arm_r_hand", "RotationArmRHand", (142.0, 1022.0), P["ParamArmRWrist"],
+                       (-10.0, 0.0, 10.0), arm_r_lower, 100.0)
+    meshes["arm-r-upper"].parent = arm_r_upper
+    meshes["arm-r-lower"].parent = arm_r_lower
+    meshes["arm-r-hand"].parent = arm_r_hand
+
+    # character's left arm (screen right)
+    arm_l_upper = joint("arm_l_upper", "RotationArmLUpper", (600.0, 870.0), P["ParamArmL"],
+                        (16.0, 0.0, -16.0), root, 240.0)
+    arm_l_lower = joint("arm_l_lower", "RotationArmLLower", (760.0, 955.0), P["ParamArmLElbow"],
+                        (14.0, 0.0, -14.0), arm_l_upper, 190.0)
+    arm_l_hand = joint("arm_l_hand", "RotationArmLHand", (846.0, 1044.0), P["ParamArmLWrist"],
+                       (10.0, 0.0, -10.0), arm_l_lower, 100.0)
+    meshes["arm-l-upper"].parent = arm_l_upper
+    meshes["arm-l-lower"].parent = arm_l_lower
+    meshes["arm-l-hand"].parent = arm_l_hand
+
+    tail_pivot = (775.0, 955.0)
+    tail = project.add_rotation("tail_swing", "RotationTailSwing", tail_pivot, handle=360.0)
+    tail.bind(P["ParamHairBack"], [-1.0, 0.0, 1.0])
+    tail.set_form(0, Rotation.form(tail_pivot, -2.6))
+    tail.set_form(1, Rotation.form(tail_pivot, 0.0))
+    tail.set_form(2, Rotation.form(tail_pivot, 2.6))
+    meshes["tail"].parent = tail
+    tail.parent = root
+
+    # Logical Part groups for Cubism Editor / runtime part APIs.
+    parts = {"backdrop": "Body", "tail": "Tail", "body": "Body", "gourd": "Body",
+             "front hair": "HeadHair", "hair-back": "HeadBack",
+             "hair-side-l": "HeadBack", "hair-side-r": "HeadBack",
+             "ear-l": "HeadBack", "ear-r": "HeadBack",
+             "braid-l": "HeadBack", "braid-r": "HeadBack"}
+    for side in ("l", "r"):
+        for segment in ("upper", "lower", "hand"):
+            parts[f"arm-{side}-{segment}"] = f"Arm{side.upper()}"
+    for name in FACE_LAYERS:
+        parts.setdefault(name, "HeadFace")
+    project.mesh_parts = parts
+
+    return {"head": head, "turn_face": turn_face, "turn_hair": turn_hair,
+            "turn_backhead": turn_backhead, "tilt": tilt, "root": root, "tail": tail,
+            "arm_l": arm_l_upper, "arm_r": arm_r_upper,
+            "arm_l_lower": arm_l_lower, "arm_r_lower": arm_r_lower,
+            "arm_l_hand": arm_l_hand, "arm_r_hand": arm_r_hand}
+
+
+def physics_data():
+    inputs = [
+        ("ParamAngleX", "X", 55),
+        ("ParamAngleZ", "Angle", 45),
+        ("ParamBodyAngleZ", "Angle", 35),
+    ]
+    return physics.physics_file([
+        physics.pendulum("PhysicsSetting1", "TailSwing", "ParamHairBack",
+                         length=11.0, delay=0.82, mobility=0.92, acceleration=1.5,
+                         scale=1.25, inputs=inputs),
+        physics.pendulum("PhysicsSetting2", "BraidSway", "ParamHairSide",
+                         length=6.0, delay=0.8, mobility=0.92, acceleration=1.5,
+                         scale=1.0, inputs=inputs),
+        physics.pendulum("PhysicsSetting3", "TopKnotSway", "ParamHairFront",
+                         length=4.0, delay=0.82, mobility=0.9, acceleration=1.5,
+                         scale=1.1, inputs=inputs),
+    ])
+
+
+def save_sheet(path, model, textures, poses, region, scale, cols):
+    """Render a list of (label, pose) panels into a contact sheet."""
+    panels = []
+    for label, pose in poses:
+        model.pose(pose)
+        image = l2dcore.render(model, textures, scale=scale, region=region)
+        panels.append(rigkit.labelled(image, label))
+    model.reset()
+    while len(panels) % cols:
+        panels.append(np.zeros_like(panels[0]))
+    rows = [np.concatenate(panels[i:i + cols], axis=1) for i in range(0, len(panels), cols)]
+    l2dcore.save_rgb(path, np.concatenate(rows, axis=0))
+
+
+def reports(built):
+    model, textures = built.model, built.textures
+    CHECK_DIR.mkdir(parents=True, exist_ok=True)
+    built.regions = rigkit.measure_regions(built.meshes, built.size)
+    figure = built.regions["figure"]
+    face = built.regions["face"]
+    head = rigkit.padded((120, 10, 960, 860), 20, 20, built.size)
+    eye_box = (150, 350, 770, 660)
+    mouth_box = (330, 540, 600, 720)
+
+    # 1. rest pose against the layered PSD (mouth cover included, eyelid covers hidden)
+    rigkit.report_rest(built, {"ParamEyeLOpen": 1.0, "ParamEyeROpen": 1.0, "ParamMouthOpenY": 0.0},
+                       skip_in_psd=("eye-lid-l", "eye-lid-r", "mouth-skin", "mouth-inner",
+                                    "mouth-teeth", "mouth-tongue", "mouth-o"))
+    # 2. warps and rotations against Core
+    rigkit.report_positions(built)
+
+    # 3. blink / mouth / brow close-ups
+    save_sheet(CHECK_DIR / "01_blink_sheet.png", model, textures,
+               [(f"eyes open {v:.2f}", {"ParamEyeLOpen": v, "ParamEyeROpen": v})
+                for v in (1.0, 0.75, 0.5, 0.25, 0.0)], face, 1.0, 5)
+    save_sheet(CHECK_DIR / "02_mouth_sheet.png", model, textures,
+               [(f"mouth open {v:.2f}", {"ParamMouthOpenY": v})
+                for v in (0.0, 0.25, 0.5, 0.75, 1.0)], face, 1.0, 5)
+    save_sheet(CHECK_DIR / "02b_mouth_form_sheet.png", model, textures, [
+        ("pout, closed", {"ParamMouthForm": -1.0, "ParamMouthOpenY": 0.0}),
+        ("neutral, closed", {"ParamMouthForm": 0.0, "ParamMouthOpenY": 0.0}),
+        ("smile, closed", {"ParamMouthForm": 1.0, "ParamMouthOpenY": 0.0}),
+        ("pout, open", {"ParamMouthForm": -1.0, "ParamMouthOpenY": 0.8}),
+        ("smile, open", {"ParamMouthForm": 1.0, "ParamMouthOpenY": 0.8}),
+    ], face, 1.0, 5)
+    save_sheet(CHECK_DIR / "03_brow_sheet.png", model, textures,
+               [(f"brows {v:+.1f}", {"ParamBrowLY": v, "ParamBrowRY": v})
+                for v in (-1.0, -0.5, 0.0, 0.5, 1.0)], face, 1.0, 5)
+    save_sheet(CHECK_DIR / "03b_gaze_sheet.png", model, textures, [
+        ("gaze centre", {"ParamEyeBallX": 0.0, "ParamEyeBallY": 0.0}),
+        ("gaze left", {"ParamEyeBallX": -1.0, "ParamEyeBallY": 0.0}),
+        ("gaze right", {"ParamEyeBallX": 1.0, "ParamEyeBallY": 0.0}),
+        ("gaze up", {"ParamEyeBallX": 0.0, "ParamEyeBallY": 1.0}),
+        ("gaze down", {"ParamEyeBallX": 0.0, "ParamEyeBallY": -1.0}),
+    ], face, 1.0, 5)
+    save_sheet(CHECK_DIR / "03c_eye_smile_sheet.png", model, textures, [
+        ("eyes open", {"ParamEyeLOpen": 1.0, "ParamEyeROpen": 1.0}),
+        ("smile 0.5", {"ParamEyeLSmile": 0.5, "ParamEyeRSmile": 0.5}),
+        ("happy eyes", {"ParamEyeLSmile": 1.0, "ParamEyeRSmile": 1.0}),
+        ("wink smile", {"ParamEyeLOpen": 0.0, "ParamEyeLSmile": 1.0, "ParamEyeROpen": 1.0}),
+        ("smile + tilt", {"ParamEyeLSmile": 1.0, "ParamEyeRSmile": 1.0, "ParamAngleZ": 15.0}),
+    ], face, 1.0, 5)
+
+    # 4. head tracking at tracking-like (±15) and extreme (±30) values
+    poses = []
+    for y in (30, 15, 0, -15, -30):
+        for x in (-30, -15, 0, 15, 30):
+            poses.append((f"X {x:+d}  Y {y:+d}", {"ParamAngleX": x, "ParamAngleY": y}))
+    save_sheet(CHECK_DIR / "04_head_turn_5x5.png", model, textures, poses, head, 0.45, 5)
+    save_sheet(CHECK_DIR / "05_head_tilt_sheet.png", model, textures,
+               [(f"tilt {z:+d}", {"ParamAngleZ": z}) for z in (-30, -15, 0, 15, 30)],
+               head, 0.65, 5)
+    save_sheet(CHECK_DIR / "06_combined_sheet.png", model, textures, [
+        ("neutral", {}),
+        ("talk + look left", {"ParamAngleX": -18, "ParamAngleZ": -15, "ParamAngleY": 8, "ParamMouthOpenY": 0.6}),
+        ("talk + look right", {"ParamAngleX": 18, "ParamAngleZ": 15, "ParamAngleY": -8, "ParamMouthOpenY": 0.85}),
+        ("blink + tilt", {"ParamAngleZ": 20, "ParamEyeLOpen": 0.0, "ParamEyeROpen": 0.0}),
+        ("wink + tilt", {"ParamAngleZ": -20, "ParamEyeLOpen": 0.0, "ParamEyeROpen": 1.0}),
+    ], figure, 0.42, 5)
+
+    # 5. tail, braids, body sway and breath
+    tail_box = (650, 650, 1373, 1373)
+    save_sheet(CHECK_DIR / "07_tail_and_braids.png", model, textures, [
+        ("tail -1", {"ParamHairBack": -1.0}),
+        ("tail 0", {"ParamHairBack": 0.0}),
+        ("tail +1", {"ParamHairBack": 1.0}),
+        ("braids -1", {"ParamHairSide": -1.0}),
+        ("braids +1", {"ParamHairSide": 1.0}),
+        ("topknot -1", {"ParamHairFront": -1.0}),
+        ("topknot +1", {"ParamHairFront": 1.0}),
+    ], (0, 0, 1373, 1717), 0.4, 5)
+    save_sheet(CHECK_DIR / "08_body_sway.png", model, textures, [
+        ("rest", {}),
+        ("breath 0.5", {"ParamBreath": 0.5}),
+        ("breath 1.0", {"ParamBreath": 1.0}),
+        ("body -10", {"ParamBodyAngleZ": -10.0}),
+        ("body -5", {"ParamBodyAngleZ": -5.0}),
+        ("body +5", {"ParamBodyAngleZ": 5.0}),
+        ("body +10", {"ParamBodyAngleZ": 10.0}),
+    ], figure, 0.4, 5)
+    save_sheet(CHECK_DIR / "09_arms_sheet.png", model, textures, [
+        ("arms rest", {}),
+        ("arm L shoulder +10", {"ParamArmL": 10.0}),
+        ("arm L elbow +10", {"ParamArmLElbow": 10.0}),
+        ("arm L wrist +10", {"ParamArmLWrist": 10.0}),
+        ("arm R shoulder +10", {"ParamArmR": 10.0}),
+        ("arm R elbow +10", {"ParamArmRElbow": 10.0}),
+        ("arm R wrist +10", {"ParamArmRWrist": 10.0}),
+        ("greet pose", {"ParamArmL": 8.0, "ParamArmLElbow": 5.0, "ParamArmLWrist": 4.0,
+                        "ParamArmR": 2.0, "ParamAngleZ": 8.0, "ParamEyeLSmile": 0.8, "ParamEyeRSmile": 0.8}),
+    ], figure, 0.4, 4)
+
+    # 6. physics preview (uses Al2d's simulator)
+    data = physics_data()
+    rigkit.report_physics(built, data, figure_scale=0.45)
+
+    # 7. quick stats
+    summary = {
+        "name": NAME,
+        "moc_version": int(model.file_version),
+        "consistent": bool(model.consistent),
+        "parameters": int(model.param_count),
+        "parts": int(model.part_count),
+        "drawables": int(model.drawable_count),
+        "core_vertices": int(sum(len(v) for v in model.vertices_px())),
+        "moc_bytes": os.path.getsize(built.model3_path.replace(".model3.json", ".moc3")),
+        "model3": built.model3_path.replace("\\", "/"),
+        "bound_params": [p.id for p in rigkit.bound_parameters(built.project)],
+    }
+    (CHECK_DIR / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+
+
+def main():
+    BUILD_DIR.mkdir(parents=True, exist_ok=True)
+    if (BUILD_DIR / "runtime").exists():
+        shutil.rmtree(BUILD_DIR / "runtime")
+    built = rigkit.build(
+        NAME, str(PSD), str(BUILD_DIR), rig=rig,
+        mesh_spacing={
+            "eyewhite-l": 16, "eyewhite-r": 16, "mouth-skin": 12, "mouth-inner": 10,
+            "mouth-teeth": 8, "mouth-tongue": 8,
+            "mouth-o": 10,
+            "iris-l": 12, "iris-r": 12,
+            "face": 26, "front hair": 26, "body": 30, "tail": 28,
+            "braid-l": 14, "braid-r": 14, "backdrop": 30,
+            "hair-back": 26, "hair-side-l": 26, "hair-side-r": 26,
+            "arm-l-upper": 22, "arm-l-lower": 18, "arm-l-hand": 14,
+            "arm-r-upper": 22, "arm-r-lower": 18, "arm-r-hand": 14,
+        },
+        clipped_by={},
+        parameters=PARAMS,
+    )
+    rigkit.convert(built, physics_data=physics_data(), install="--install" in sys.argv)
+    reports(built)
+
+    # Keep editable source + a copy of the runtime inside the project itself.
+    FINAL_CMO3.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(built.cmo3_path, FINAL_CMO3)
+    runtime = BUILD_DIR / "runtime"
+    FINAL_MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    # Replace old atlas folders so no stale 2048/4096 page survives a change.
+    for size in ("2048", "4096"):
+        old_page = FINAL_MODEL_DIR / f"{NAME}.{size}"
+        if old_page.exists():
+            shutil.rmtree(old_page)
+    for entry in runtime.iterdir():
+        target = FINAL_MODEL_DIR / entry.name
+        if entry.is_dir():
+            shutil.copytree(entry, target, dirs_exist_ok=True)
+        else:
+            shutil.copyfile(entry, target)
+    shutil.copyfile(BUILD_DIR / "hair.physics3.json", FINAL_MODEL_DIR / f"{NAME}.physics3.json")
+    shutil.copytree(CHECK_DIR, BUILD_DIR / "checks", dirs_exist_ok=True)
+    print("cmo3:", FINAL_CMO3)
+    print("runtime:", FINAL_MODEL_DIR)
+
+
+if __name__ == "__main__":
+    main()
