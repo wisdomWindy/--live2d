@@ -585,8 +585,9 @@ def reports(built):
         ("arm R wrist +10", {"ParamArmRWrist": 10.0}),
         ("arm L all +10", {"ParamArmL": 10.0, "ParamArmLElbow": 10.0, "ParamArmLWrist": 10.0}),
         ("arm R all +10", {"ParamArmR": 10.0, "ParamArmRElbow": 10.0, "ParamArmRWrist": 10.0}),
-        ("greet wave pose", {"ParamArmR": 8.5, "ParamArmRElbow": 5.9, "ParamArmRWrist": 6.0,
-                             "ParamArmL": 0.8, "ParamAngleZ": 8.0, "ParamEyeLSmile": 0.8,
+        ("greet two-hand pose", {"ParamArmR": 8.5, "ParamArmRElbow": 5.9, "ParamArmRWrist": -5.0,
+                                 "ParamArmL": 6.8, "ParamArmLElbow": 3.6, "ParamArmLWrist": -6.0,
+                                 "ParamAngleZ": 8.0, "ParamEyeLSmile": 0.8,
                              "ParamEyeRSmile": 0.8}),
     ], figure, 0.4, 4)
 
@@ -613,7 +614,10 @@ def reports(built):
             "nested_weight_warps_per_arm": 3,
             "warp_grid": [20, 16],
             "max_deg_at_pm10": {"shoulder": 55, "elbow": 32, "wrist": 28},
-            "greet_wave_arm": "ParamArmR (character right / screen left)",
+            "greet_wave_arms": {
+                "ParamArmR": "character right / screen left: IK shoulder+elbow lift, wrist 3 swings",
+                "ParamArmL": "character left / screen right: direct chest-height lift, wrist 3 swings, half-beat offset",
+            },
         },
         "motion_sample_hz": 30,
         "bound_params": [p.id for p in rigkit.bound_parameters(built.project)],

@@ -23,7 +23,10 @@
       "elbow": 32,
       "wrist": 28
     },
-    "greet_wave_arm": "ParamArmR (character right / screen left)"
+    "greet_wave_arms": {
+      "ParamArmR": "character right / screen left: IK shoulder+elbow lift, wrist 3 swings",
+      "ParamArmL": "character left / screen right: direct chest-height lift, wrist 3 swings, half-beat offset"
+    }
   },
   "motion_sample_hz": 30,
   "bound_params": [
