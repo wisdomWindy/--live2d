@@ -32,11 +32,6 @@
       "Blend": "Overwrite"
     },
     {
-      "Id": "ParamBrowLX",
-      "Value": 0.5,
-      "Blend": "Overwrite"
-    },
-    {
       "Id": "ParamMouthForm",
       "Value": -0.1,
       "Blend": "Overwrite"
