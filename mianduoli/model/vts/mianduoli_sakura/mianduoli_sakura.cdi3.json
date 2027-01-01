@@ -1,0 +1,417 @@
+{
+	"Version": 3,
+	"Parameters": [
+		{
+			"Id": "ParamAngleX",
+			"GroupId": "",
+			"Name": "Angle X"
+		},
+		{
+			"Id": "ParamAngleY",
+			"GroupId": "",
+			"Name": "Angle Y"
+		},
+		{
+			"Id": "ParamAngleZ",
+			"GroupId": "",
+			"Name": "Angle Z"
+		},
+		{
+			"Id": "ParamEyeLOpen",
+			"GroupId": "",
+			"Name": "Eye L Open"
+		},
+		{
+			"Id": "ParamEyeLSmile",
+			"GroupId": "",
+			"Name": "Eye L Smile"
+		},
+		{
+			"Id": "ParamEyeROpen",
+			"GroupId": "",
+			"Name": "Eye R Open"
+		},
+		{
+			"Id": "ParamEyeRSmile",
+			"GroupId": "",
+			"Name": "Eye R Smile"
+		},
+		{
+			"Id": "ParamEyeBallX",
+			"GroupId": "",
+			"Name": "Eyeball X"
+		},
+		{
+			"Id": "ParamEyeBallY",
+			"GroupId": "",
+			"Name": "Eyeball Y"
+		},
+		{
+			"Id": "ParamBrowLY",
+			"GroupId": "",
+			"Name": "Brow L Y"
+		},
+		{
+			"Id": "ParamBrowRY",
+			"GroupId": "",
+			"Name": "Brow R Y"
+		},
+		{
+			"Id": "ParamMouthForm",
+			"GroupId": "",
+			"Name": "Mouth Form"
+		},
+		{
+			"Id": "ParamMouthOpenY",
+			"GroupId": "",
+			"Name": "Mouth Open"
+		},
+		{
+			"Id": "ParamBodyAngleX",
+			"GroupId": "",
+			"Name": "Body Angle X"
+		},
+		{
+			"Id": "ParamBodyAngleY",
+			"GroupId": "",
+			"Name": "Body Angle Y"
+		},
+		{
+			"Id": "ParamBodyAngleZ",
+			"GroupId": "",
+			"Name": "Body Angle Z"
+		},
+		{
+			"Id": "ParamBreath",
+			"GroupId": "",
+			"Name": "Breath"
+		},
+		{
+			"Id": "ParamHairFront",
+			"GroupId": "",
+			"Name": "Hair Front"
+		},
+		{
+			"Id": "ParamHairSide",
+			"GroupId": "",
+			"Name": "Hair Side"
+		},
+		{
+			"Id": "ParamHairBack",
+			"GroupId": "",
+			"Name": "Hair Back"
+		},
+		{
+			"Id": "ParamAngry",
+			"GroupId": "",
+			"Name": "Angry"
+		},
+		{
+			"Id": "ParamArmL",
+			"GroupId": "",
+			"Name": "Arm L"
+		},
+		{
+			"Id": "ParamArmR",
+			"GroupId": "",
+			"Name": "Arm R"
+		},
+		{
+			"Id": "ParamArmLElbow",
+			"GroupId": "",
+			"Name": "Arm L Elbow"
+		},
+		{
+			"Id": "ParamArmLWrist",
+			"GroupId": "",
+			"Name": "Arm L Wrist"
+		},
+		{
+			"Id": "ParamArmRElbow",
+			"GroupId": "",
+			"Name": "Arm R Elbow"
+		},
+		{
+			"Id": "ParamArmRWrist",
+			"GroupId": "",
+			"Name": "Arm R Wrist"
+		}
+	],
+	"ParameterGroups": [],
+	"Parts": [
+		{
+			"Id": "Part",
+			"Name": "mianduoli_sakura"
+		},
+		{
+			"Id": "P_HeadBow",
+			"Name": "HeadBow"
+		},
+		{
+			"Id": "P_HeadHair",
+			"Name": "HeadHair"
+		},
+		{
+			"Id": "P_HeadFace",
+			"Name": "HeadFace"
+		},
+		{
+			"Id": "P_Body",
+			"Name": "Body"
+		},
+		{
+			"Id": "P_ArmL",
+			"Name": "ArmL"
+		},
+		{
+			"Id": "P_ArmR",
+			"Name": "ArmR"
+		},
+		{
+			"Id": "P_HeadEar",
+			"Name": "HeadEar"
+		},
+		{
+			"Id": "P_HeadBack",
+			"Name": "HeadBack"
+		}
+	],
+	"Drawables": [
+		{
+			"Id": "HairBack",
+			"Name": "hair-back"
+		},
+		{
+			"Id": "EarR",
+			"Name": "ear-r"
+		},
+		{
+			"Id": "EarL",
+			"Name": "ear-l"
+		},
+		{
+			"Id": "EarTuftR",
+			"Name": "ear-tuft-r"
+		},
+		{
+			"Id": "EarTuftL",
+			"Name": "ear-tuft-l"
+		},
+		{
+			"Id": "Petticoat",
+			"Name": "petticoat"
+		},
+		{
+			"Id": "LegR",
+			"Name": "leg-r"
+		},
+		{
+			"Id": "LegL",
+			"Name": "leg-l"
+		},
+		{
+			"Id": "ShoeR",
+			"Name": "shoe-r"
+		},
+		{
+			"Id": "ShoeL",
+			"Name": "shoe-l"
+		},
+		{
+			"Id": "ArmR",
+			"Name": "arm-r"
+		},
+		{
+			"Id": "ArmL",
+			"Name": "arm-l"
+		},
+		{
+			"Id": "Dress",
+			"Name": "dress"
+		},
+		{
+			"Id": "DressLace",
+			"Name": "dress-lace"
+		},
+		{
+			"Id": "ApronBelt",
+			"Name": "apron-belt"
+		},
+		{
+			"Id": "Pouch",
+			"Name": "pouch"
+		},
+		{
+			"Id": "PouchBow",
+			"Name": "pouch-bow"
+		},
+		{
+			"Id": "Bell",
+			"Name": "bell"
+		},
+		{
+			"Id": "BellPomR",
+			"Name": "bell-pom-r"
+		},
+		{
+			"Id": "BellPomL",
+			"Name": "bell-pom-l"
+		},
+		{
+			"Id": "Neck",
+			"Name": "neck"
+		},
+		{
+			"Id": "CollarR",
+			"Name": "collar-r"
+		},
+		{
+			"Id": "CollarL",
+			"Name": "collar-l"
+		},
+		{
+			"Id": "NeckRibbon",
+			"Name": "neck-ribbon"
+		},
+		{
+			"Id": "Face",
+			"Name": "face"
+		},
+		{
+			"Id": "EyelidSkinR",
+			"Name": "eyelid-skin-r"
+		},
+		{
+			"Id": "EyelidSkinL",
+			"Name": "eyelid-skin-l"
+		},
+		{
+			"Id": "EyewhiteR",
+			"Name": "eyewhite-r"
+		},
+		{
+			"Id": "IrisR",
+			"Name": "iris-r"
+		},
+		{
+			"Id": "EyeHlR",
+			"Name": "eye-hl-r"
+		},
+		{
+			"Id": "EyewhiteL",
+			"Name": "eyewhite-l"
+		},
+		{
+			"Id": "IrisL",
+			"Name": "iris-l"
+		},
+		{
+			"Id": "EyeHlL",
+			"Name": "eye-hl-l"
+		},
+		{
+			"Id": "CheekR",
+			"Name": "cheek-r"
+		},
+		{
+			"Id": "CheekL",
+			"Name": "cheek-l"
+		},
+		{
+			"Id": "Nose",
+			"Name": "nose"
+		},
+		{
+			"Id": "MouthSkin",
+			"Name": "mouth-skin"
+		},
+		{
+			"Id": "MouthInner",
+			"Name": "mouth-inner"
+		},
+		{
+			"Id": "MouthTeeth",
+			"Name": "mouth-teeth"
+		},
+		{
+			"Id": "MouthTongue",
+			"Name": "mouth-tongue"
+		},
+		{
+			"Id": "MouthClose",
+			"Name": "mouth-close"
+		},
+		{
+			"Id": "MouthO",
+			"Name": "mouth-o"
+		},
+		{
+			"Id": "EyeLidlowR",
+			"Name": "eye-lidlow-r"
+		},
+		{
+			"Id": "EyeLidlowL",
+			"Name": "eye-lidlow-l"
+		},
+		{
+			"Id": "EyelashR",
+			"Name": "eyelash-r"
+		},
+		{
+			"Id": "EyelashL",
+			"Name": "eyelash-l"
+		},
+		{
+			"Id": "HairNearEye",
+			"Name": "hair-near-eye"
+		},
+		{
+			"Id": "EyebrowL",
+			"Name": "eyebrow-l"
+		},
+		{
+			"Id": "EyebrowR",
+			"Name": "eyebrow-r"
+		},
+		{
+			"Id": "HairSideR",
+			"Name": "hair-side-r"
+		},
+		{
+			"Id": "HairBangCenter",
+			"Name": "hair-bang-center"
+		},
+		{
+			"Id": "HairHorn",
+			"Name": "hair-horn"
+		},
+		{
+			"Id": "HairBangL",
+			"Name": "hair-bang-l"
+		},
+		{
+			"Id": "HairSideL",
+			"Name": "hair-side-l"
+		},
+		{
+			"Id": "Headband",
+			"Name": "headband"
+		},
+		{
+			"Id": "BowWingR",
+			"Name": "bow-wing-r"
+		},
+		{
+			"Id": "BowWingL",
+			"Name": "bow-wing-l"
+		},
+		{
+			"Id": "BowKnot",
+			"Name": "bow-knot"
+		},
+		{
+			"Id": "BowTail",
+			"Name": "bow-tail"
+		}
+	]
+}

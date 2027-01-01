@@ -1,0 +1,4 @@
+umamo_dir = "C:/Users/yangjianlin/AppData/Local/Temp/umamo"
+java_home = "D:/program/jdk-24.0.2"
+core_dll = "D:/program/biliLiver/cache/Unity Vtuber/2D Vtuber/vtuber/unity.vtuber_Data/Plugins/x86_64/Live2DCubismCore.dll"
+vts_models = "D:/program/steam/steamapps/common/VTube Studio/VTube Studio_Data/StreamingAssets/Live2DModels"

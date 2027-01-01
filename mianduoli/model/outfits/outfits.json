@@ -1,0 +1,18 @@
+{
+  "sakura": {
+    "display": "樱茶和风",
+    "source": "work/outfits/sakura2_raw.png"
+  },
+  "starry": {
+    "display": "星夜魔法",
+    "source": "work/outfits/starry_raw.png"
+  },
+  "winter": {
+    "display": "雪绒冬日",
+    "source": "work/outfits/winter2_raw.png"
+  },
+  "strawberry": {
+    "display": "草莓甜心",
+    "source": "work/outfits/strawberry2_raw.png"
+  }
+}
