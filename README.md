@@ -1,4 +1,4 @@
-# 星布谷地模型工程（Live2D + 3D）
+# 星布谷地 Live2D 模型工程
 
 《星布谷地》角色二创模型仓库，按角色独立目录存放：`yunguo/`（云果）与 `mianduoli/`（绵朵莉）。
 
@@ -10,9 +10,7 @@
 .
 ├── yunguo/
 │   ├── model/vts/          # 云果 VTube Studio 模型（5 套）+ items 挂件 + README_VTS.md
-│   ├── docs/               # 云果 Live2D / 3D 说明文档（Markdown）
-│   ├── 3d/                 # 云果 3D 模型 v2（旧仓库保留交付）
-│   └── 3d_v3/              # 云果 3D 模型 v3 官方对齐版（旧仓库保留交付）
+│   └── docs/               # 云果 Live2D 说明文档（Markdown）
 └── mianduoli/
     ├── model/              # 绵朵莉分层 PSD / cmo3 / parts / outfits + vts 运行时（5 套）
     ├── tools/              # 绵朵莉 Al2d 构建脚本与内置工具链
@@ -32,8 +30,8 @@
   - `items/` — 17 张共享挂件 PNG
 - 四套换装已与基础版 v31 对齐：标准 38 参数、上睫毛下移 + 眼眶剪裁闭眼、眉层清点、视线行程 ±13 px / ±8.5 px，13 表情与 11 动作共享资产一致。
 - 每套 `model/vts/<模型>/source/` 保留可编辑 `.cmo3` 与分层 `.psd`。
-- 3D 交付保留在 `yunguo/3d/` 与 `yunguo/3d_v3/`。
 - 说明：`yunguo/model/vts/README_VTS.md`、`yunguo/docs/`。
+- 本仓库只收录 Live2D 模型，不含 3D 模型。
 
 ## 绵朵莉（mianduoli）
 
