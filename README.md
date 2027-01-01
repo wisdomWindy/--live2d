@@ -3,6 +3,12 @@
 《星布谷地》角色二创模型工程合集：分层 PSD、Cubism Editor 工程（`.cmo3`）、可导出的 VTube Studio 运行时包、换装/挂件素材、说明视频，以及 Blender / glTF 2.0 可交互 3D 角色模型。
 
 > 二创近似形象，非官方原设；版权归各自权利人所有，仅供学习与个人创作使用（见 [LICENSE](LICENSE)）。
+>
+> **2027-01-01 更新**：新增 **7 分 26 秒《云果 Live2D 使用教程》**（云果风格合成音色配音、内嵌逐句字幕 + 85 条外挂 SRT），按最新 live 状态（基础版 v31：38 参数 / 35 绘制部件、13 表情、11 动作；五套独立模型 + 17 张挂件）讲解 VTube Studio 载入、面部追踪、表情动作热键、换装挂件、OBS/虚拟摄像头/Spout2 开播录屏与常见问题排查。
+> - 成片：`models/yunguo/video/云果Live2D使用教程_云果配音.mp4`
+> - 字幕：`models/yunguo/video/云果Live2D使用教程_云果配音.srt`
+> - 图文说明：[`models/yunguo/docs/云果Live2D使用教程.md`](models/yunguo/docs/云果Live2D使用教程.md)
+> - 制作工程（分镜、素材、幻灯片、配音与合成脚本）：`models/yunguo/video/tutorial/`
 
 ## 模型列表
 
@@ -46,7 +52,8 @@ models/<角色>/
 - VTS 模型入口（5 套）：`models/yunguo/yunguo/yunguo.model3.json`（基础版）、`models/yunguo/yunguo_01/yunguo_01.model3.json`（竹露园丁）、`models/yunguo/yunguo_02/yunguo_02.model3.json`（苹果祭）、`models/yunguo/yunguo_03/yunguo_03.model3.json`（炉边暖冬）、`models/yunguo/yunguo_04/yunguo_04.model3.json`（星露夜话）
 - VTS 一键压缩包：`models/yunguo/VTS模型包_全套.zip`
 - VTS 使用说明：`models/yunguo/docs/VTS_使用说明.md`
-- 说明视频：`models/yunguo/video/云果Live2D模型说明_云果配音.mp4`（外挂字幕 `.srt` 同目录）
+- 使用教程（**最新，2027-01-01**）：`models/yunguo/video/云果Live2D使用教程_云果配音.mp4`（7 分 26 秒，外挂字幕 `.srt` 同目录）；图文说明 [`models/yunguo/docs/云果Live2D使用教程.md`](models/yunguo/docs/云果Live2D使用教程.md)；工程脚本 `models/yunguo/video/tutorial/`
+- 旧版模型说明视频（2026-12-28，v12 状态存档，未入库）：`models/yunguo/video/云果Live2D模型说明_云果配音.mp4`（外挂字幕 `.srt` 同目录）
 - 3D 交互预览（离线单文件，双击打开）：`models/yunguo/3d/preview.html`（可旋转缩放、切换 `Idle` / `Wave` / `TailWag`、自动旋转、显示骨骼）
 - 3D 模型文件：`models/yunguo/3d/yunguo_3d.blend`（Blender 5.0 工程）、`models/yunguo/3d/glb/yunguo_3d.glb`（glTF 2.0，23 骨骼 / 3 段动画 / 57,900 三角面）
 - 3D 预览视频：`models/yunguo/3d/renders/yunguo_3d_preview.mp4`（13.75 秒）；四视图：`models/yunguo/3d/renders/turnaround.png`
