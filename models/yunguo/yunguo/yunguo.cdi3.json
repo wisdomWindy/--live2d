@@ -132,14 +132,14 @@
 			"Name": "Arm R Wrist"
 		},
 		{
-			"Id": "ParamBrowLX",
+			"Id": "ParamBrowLForm",
 			"GroupId": "",
-			"Name": "Brow L X"
+			"Name": "Brow L Form"
 		},
 		{
-			"Id": "ParamBrowRX",
+			"Id": "ParamBrowRForm",
 			"GroupId": "",
-			"Name": "Brow R X"
+			"Name": "Brow R Form"
 		},
 		{
 			"Id": "ParamBrowLAngle",
@@ -152,19 +152,44 @@
 			"Name": "Brow R Angle"
 		},
 		{
-			"Id": "ParamBrowLForm",
-			"GroupId": "",
-			"Name": "Brow L Form"
-		},
-		{
-			"Id": "ParamBrowRForm",
-			"GroupId": "",
-			"Name": "Brow R Form"
-		},
-		{
 			"Id": "ParamCheek",
 			"GroupId": "",
 			"Name": "Cheek"
+		},
+		{
+			"Id": "ParamHairSideL",
+			"GroupId": "",
+			"Name": "Hair Side L"
+		},
+		{
+			"Id": "ParamHairSideR",
+			"GroupId": "",
+			"Name": "Hair Side R"
+		},
+		{
+			"Id": "ParamBraidL",
+			"GroupId": "",
+			"Name": "Braid L"
+		},
+		{
+			"Id": "ParamBraidR",
+			"GroupId": "",
+			"Name": "Braid R"
+		},
+		{
+			"Id": "ParamTail",
+			"GroupId": "",
+			"Name": "Tail"
+		},
+		{
+			"Id": "ParamTailTip",
+			"GroupId": "",
+			"Name": "Tail Tip"
+		},
+		{
+			"Id": "ParamGourd",
+			"GroupId": "",
+			"Name": "Gourd Tassel"
 		}
 	],
 	"ParameterGroups": [],
@@ -172,6 +197,14 @@
 		{
 			"Id": "Part",
 			"Name": "yunguo"
+		},
+		{
+			"Id": "P_ArmL",
+			"Name": "ArmL"
+		},
+		{
+			"Id": "P_ArmR",
+			"Name": "ArmR"
 		},
 		{
 			"Id": "P_HeadFace",
@@ -190,14 +223,6 @@
 			"Name": "Body"
 		},
 		{
-			"Id": "P_ArmL",
-			"Name": "ArmL"
-		},
-		{
-			"Id": "P_ArmR",
-			"Name": "ArmR"
-		},
-		{
 			"Id": "P_Tail",
 			"Name": "Tail"
 		}
@@ -214,18 +239,6 @@
 		{
 			"Id": "Body",
 			"Name": "body"
-		},
-		{
-			"Id": "ArmR",
-			"Name": "arm-r"
-		},
-		{
-			"Id": "ArmL",
-			"Name": "arm-l"
-		},
-		{
-			"Id": "Gourd",
-			"Name": "gourd"
 		},
 		{
 			"Id": "HairBack",
@@ -264,12 +277,12 @@
 			"Name": "braid-r"
 		},
 		{
-			"Id": "EyelidSkinL",
-			"Name": "eyelid-skin-l"
+			"Id": "EyeMaskL",
+			"Name": "eye-mask-l"
 		},
 		{
-			"Id": "EyelidSkinR",
-			"Name": "eyelid-skin-r"
+			"Id": "EyeMaskR",
+			"Name": "eye-mask-r"
 		},
 		{
 			"Id": "EyewhiteL",
@@ -332,12 +345,28 @@
 			"Name": "mouth-o"
 		},
 		{
+			"Id": "EyelidSkinL",
+			"Name": "eyelid-skin-l"
+		},
+		{
+			"Id": "EyelidSkinR",
+			"Name": "eyelid-skin-r"
+		},
+		{
 			"Id": "EyebrowL",
 			"Name": "eyebrow-l"
 		},
 		{
 			"Id": "EyebrowR",
 			"Name": "eyebrow-r"
+		},
+		{
+			"Id": "ArmR",
+			"Name": "arm-r"
+		},
+		{
+			"Id": "ArmL",
+			"Name": "arm-l"
 		}
 	]
 }

@@ -1,84 +1,56 @@
-# 云果 VTube Studio 模型包使用说明（v12 标准 · 五套全量包）
+# 云果 VTube Studio 模型（五套）
 
-更新时间：2026-12-28。**本文取代此前“27/27、2048 图集、无 physics3”的旧说明。**
+更新：2027-01-01（基础版 v31；四套换装 v29）
 
-> 全量包五套：基础版 `yunguo`、`yunguo_01` 竹露园丁、`yunguo_02` 苹果祭、`yunguo_03` 炉边暖冬、`yunguo_04` 星露夜话。五套都已按 v12 标准重建。
->
-> 另有 `yunguo_natural` 作为 26 参数的 v12 基准模型单独保留（在 `VTS模型包_云果_v12.zip` 中），不在全量包内。完整同步细节见 [`服装模型标准同步说明.md`](服装模型标准同步说明.md)。
+`model/vts/` 当前只保留五套 VTS 运行时模型、17 张挂件与可追溯源文件：
 
-## 1. 这一版交付了什么
+| 文件夹 | 造型 | 绘制部件 / 参数 | moc3 大小 | 表情 / 动作 |
+|---|---|---:|---:|---:|
+| `yunguo/` | 基础版（v31，按实机视频重做并重绑眼眉） | 35 / 38 | 1,155,456 B | 13 / 11 |
+| `yunguo_01/` | 01 竹露园丁（v29） | 35 / 45 | 869,056 B | 13 / 11 |
+| `yunguo_02/` | 02 苹果祭（v29） | 35 / 45 | 891,776 B | 13 / 11 |
+| `yunguo_03/` | 03 炉边暖冬（v29） | 35 / 45 | 887,744 B | 13 / 11 |
+| `yunguo_04/` | 04 星露夜话（v29） | 35 / 45 | 876,736 B | 13 / 11 |
 
-五套模型均为 **MOC3 v5 / 单张 4096×4096 图集 / 8 个 Part / 3 组物理 / 33 个参数全部绑定 / 13 个表情 / 11 个动作**。
+五套均包含：4096×4096 单图集 `*.4096/texture_00.png`、入口 `*.model3.json`、`*.cdi3.json`、`*.physics3.json`、`*.vtube.json`、`expressions/` 13 个 `.exp3.json`、`motions/` 11 个 `.motion3.json`、`animations/idle.motion3.json` 自动待机动画。
 
-| 模型目录 | 造型 | ArtMesh | 顶点 / 三角形 | moc3 大小 | 入口文件 |
-|---|---|---:|---:|---:|---|
-| `model/vts/yunguo/` | 基础版（含小葫芦） | 34 | 7110 / 12080 | 719,232 B | `yunguo.model3.json` |
-| `model/vts/yunguo_01/` | 01 竹露园丁 | 33 | 6922 / 11832 | 716,800 B | `yunguo_01.model3.json` |
-| `model/vts/yunguo_02/` | 02 苹果祭 | 33 | 7811 / 13328 | 736,512 B | `yunguo_02.model3.json` |
-| `model/vts/yunguo_03/` | 03 炉边暖冬 | 33 | 7628 / 13134 | 737,280 B | `yunguo_03.model3.json` |
-| `model/vts/yunguo_04/` | 04 星露夜话 | 33 | 7906 / 13558 | 725,696 B | `yunguo_04.model3.json` |
+## 基础版 v31（当前建议优先使用）
 
-每个模型目录都是自包含的 VTS 运行时包（以 `yunguo` 为例）：
+- 造型依据《星布谷地》实机视频重画：白色短袖中式上衣、青绿背带短裤与熊口袋、深棕四肢、橙护腕、橙/青绿袜套、米白鞋，无腰间葫芦。
+- 38 个参数（37 个有绑定，`ParamGourd` 在当前造型无驱动目标）、35 个可绘制部件；13 个表情、11 段动作、物理与待机动画齐备。
+- 闭眼采用 Live2D 标准变形：眼眶剪裁开口 `eye-mask` 收拢 + 上睫毛 `eye-lid` 逐列下移到下眼睑位置，隐藏旧眼睑皮肤层 `eyelid-skin` 并露出 `face` 脸皮；闭眼线落在下眼睑，不再出现在眼睛中央。
+- 已清理 `eyebrow-l/r` 贴图自带的深色小点（闭眼后不再浮出黑点）。
+- 眼球跟随行程已加大：`ParamEyeBallX` 约 ±13 px、`ParamEyeBallY` 约 +8.5 / −8.5 px。
+- 可编辑源在 `source/`：`yunguo_natural_v31_layers.psd`、`yunguo_natural_v31.cmo3`（旧版本保留用于追溯）。
 
-- `yunguo.moc3`：MOC3 v5 模型本体。
-- `yunguo.4096/texture_00.png`：4096×4096 RGBA 单图集。
-- `yunguo.cdi3.json`、`yunguo.physics3.json`：运行时参数显示信息与 3 组物理（Tail / Braid / TopKnot）。
-- `yunguo.model3.json`：VTS 入口，挂接 13 个表情、11 个动作，引用本目录全部资源。
-- `expressions/`：`expr_normal / expr_blink / expr_smile / expr_surprised / expr_shy / expr_angry / expr_sad / expr_wink / expr_sleepy / expr_think / expr_excited / expr_pout / expr_curious`。
-- `motions/`：`Idle / TapBody / ShakeHead / Wave / Nod / AngryShake / Dance / Yawn / LookAround / Excited / Greet`，全部曲线 30 Hz。
-- `animations/idle.motion3.json`：VTS Idle 自动播放动画。
-- `yunguo.vtube.json`：VTS 预设，含参数映射与物理设置，可直接被 VTS 识别。
+## 四套换装（v29）
 
-**结构与动作**：
+四套换装是**独立模型**（不是基础版里的换装滑杆），各自带独立 moc3、图集、45 参数/35 绘制部件、13 表情、11 动作、物理与待机；造型未按实机逐套重画，沿用 v29 外观与绑定。源文件在各自 `source/` 下（`*_layers.psd` / `*.cmo3`）。
 
-- 双臂各为整条手臂单网格 + 肩/肘/腕三层嵌套权重 Warp；`ParamArmL/R`、`ParamArmLElbow/RElbow`、`ParamArmLWrist/RWrist` 共 6 个参数实际驱动。
-- `Greet` 为双手挥手：画面左臂抬到肩/脸侧、画面右臂抬到胸前，两个手腕错开半拍摆动；`Wave` 也注入同样手臂曲线并保留原有脸/身体曲线。
-- 转头采用五官视差：头骨/耳/发外轮廓 0.14×，眼睛/眼睑/嘴/眉/脸颊 0.62×，鼻子 0.72×，前发 0.40×；避免整张脸横移。
-- 33 个参数 = v12 基准 26 个 + 旧换装 7 个（`ParamBrowLX/RX`、`ParamBrowLAngle/RAngle`、`ParamBrowLForm/RForm`、`ParamCheek`），全部绑定。
-- 四套换装的手臂最大角度因服装收窄（详见标准同步说明第 3 节）；`yunguo_03` 的张口层借用 v12 标准层，`yunguo_04` 使用独立头脸与眼/嘴坐标。
+## 挂件
 
-## 2. 在 VTube Studio 里使用
+`items/` 为共享挂件资源：17 张透明 PNG（草帽、灯笼、耳罩毛球左/右、工具包、狐狸面具、葫芦挂件、铃铛绳、苹果发夹、松果左/右、糖果袋、围巾、尾巴光环、小披肩、叶子发夹、月亮发簪），在 VTS「物品 / Items」中加载为独立 Item；其源文件位于 `items/source/`。
 
-1. **解压**：把 `VTS模型包_全套.zip` 解压到临时目录，得到 `yunguo/`、`yunguo_01/`–`yunguo_04/`、`items/` 与 `README_VTS.md`。
-2. **安装模型**：把五个模型文件夹**整文件夹**复制到 VTS 的模型目录，保持 `*.4096/`、`expressions/`、`motions/`、`animations/` 和入口 json 的相对位置：
-   - Steam 库 → 右键 VTube Studio → 管理 → 浏览本地文件 → `VTube Studio_Data\StreamingAssets\Live2DModels\`；
-   - 或 VTS 使用的 `文档\VTube Studio\Live2DModels\`。
-3. **刷新并载入**：VTS 左侧「模型 / Models」面板刷新，列表出现 `yunguo`、`yunguo_01`–`yunguo_04`；点击缩略图切换。文件夹内若没有缩略图，VTS 会使用默认图标或从模型生成。
-4. **换装**：VTS 一个模型只读一个 `.moc3`；换装就是切换五个模型。可在 VTS 快捷键里给“加载指定模型”分别绑键。
-5. **挂件**：`items/` 共 17 张透明 PNG（葫芦、草帽、叶子发夹、小披肩、工具包、狐狸面具、苹果发夹、糖果袋、铃铛绳、围巾、松果左/右、耳罩毛球左/右、月亮发簪、灯笼、尾巴光环）。在 VTS「Items」加载为自定义 Item，再手动对齐/绑定；它们是独立静态图，不是模型内部可换装贴图。
-6. **表情与动作**：在 VTS 的 Expressions / Animations 面板选择 13 个表情或 11 个动作，也可绑定热键。`Greet` 与 `Wave` 都含手臂挥手；`Idle` 含手臂小幅呼吸摆动。
-7. **摄像头追踪**：开启 face tracking 后，FaceAngle、眼开合、嘴等由 VTS 写入 ParamAngle / ParamEye / ParamMouth；模型参数范围与 VTS 预设已经配套。
+## 安装
 
-## 3. 实测
+1. 将对应模型文件夹（`yunguo`、`yunguo_01`～`yunguo_04`）整体复制到 VTS 模型目录：
+   - Steam：`VTube Studio_Data\StreamingAssets\Live2DModels\`
+   - 或 VTS 使用的 `文档\VTube Studio\Live2DModels\`
+2. 保持文件夹内 `*.4096/`、`expressions/`、`motions/`、`animations/` 与入口 `*.model3.json` 的相对位置不变；不要只拷贝 `moc3`。
+3. 重启 VTS，或在「模型 / Models」面板刷新后重新加载对应模型；已加载的模型需要重新选择一次模型才会读取新的 `moc3 / texture / cdi3 / physics3`。
 
-VTube Studio 1.35.10 逐套自动加载最终运行时：
+## 热键、动作与表情
 
-| 模型 | 参数 / ArtMesh | moc consistency | 平均物理 FPS（5/5） |
-|---|---|---|---:|
-| `yunguo` | 33 / 34 | 通过 | 60.007 |
-| `yunguo_01` | 33 / 33 | 通过 | 59.975 |
-| `yunguo_02` | 33 / 33 | 通过 | 60.000 |
-| `yunguo_03` | 33 / 33 | 通过 | 60.008 |
-| `yunguo_04` | 33 / 33 | 通过 | 60.000 |
+在 VTS 左上角**场记板图标（Hotkey Settings & Expressions）**中新增热键：
 
-五套实机实拍见 `docs/screenshots/v12_five_models_vts_greet.png`；每套的转头矩阵、手臂极值图和构建摘要见 `docs/diagnostics/outfits/<key>/`。
+- 表情：选择「切换按键表情 (exp3)」，可选 `normal / blink / smile / surprised / shy / angry / sad / wink / sleepy / think / excited / pout / curious`（文件名 `expr_*.exp3.json`）。
+- 动作：选择「播放动画 (motion3)」，可选 `Idle / TapBody / ShakeHead / Wave / Nod / AngryShake / Dance / Yawn / LookAround / Excited / Greet`（文件名 `*.motion3.json`）。
+- 待机：选择「更改待机动画 (motion3)」，选 `Idle`；`*.vtube.json` 中 `IdleAnimation = idle.motion3.json`。
 
-## 4. 当前限制
+`yunguo` 基础版为 38 参数模型，`yunguo_01`～`yunguo_04` 为 45 参数模型，预设和动作命名不要混用；`think`、`sleepy` 等表情自带视线参数，切回 `normal` 恢复摄像头眼珠跟随。
 
-- **换装不是模型内实时滑杆**：切换造型仍要切换模型；单套衣服与挂件不能在一个 `.moc3` 里任意替换。
-- **服装手臂幅度克制**：换装肩部上限 15°–32°（基础版为 55°），以适配长袖、斗篷、尾巴与原稿手臂挖空。抬手偏高时 outfit01 帽子/尾巴附近仍可能有轻微补洞涂抹。
-- **基础版参数为 33 个**：保留了旧包 13 个表情用到的 7 个控制；`yunguo_natural` 是 26 参数版本，不要混用其预设或动作命名。
-- **outfit03 张口兼容**：冬装原稿为闭嘴画稿，张嘴表情的张口层来自 v12 基准；闭合状态保留冬装原画。
-- **挂件与布料**：`items/` 是静态 PNG；画进服装层的披肩/工具包/果糖袋/提篮/提灯随对应身体或手臂刚体变形，不是逐件布料物理。
-- **物理为 3 组**：Tail / Braid / TopKnot，不是全身服装布料模拟。
+## 已知说明
 
-## 5. 复现
-
-- 运行时生成：`tools/v5_work/prepare_outfit_layers.py` → `build_outfit_natural.py base outfit01 outfit02 outfit03 outfit04` → `outfit_assets.py` → `package_standard.py`。
-- 校验：`tools/verify_moc3_bindings.py model\vts\yunguo_0X\yunguo_0X.moc3`。
-- 详细步骤、每套关节范围和源文件位置见 [`服装模型标准同步说明.md`](服装模型标准同步说明.md)。
-
-## 6. 历史说明
-
-- 本文之前的 2026-12-28 版本曾记录 27/27 参数、MOC3 v4、2048 图集、无物理；那是 v12 之前的旧结构，现已被本页的五套 v12 标准运行时取代，压缩包也已刷新。
-- v6/v7/v8 的单模型升级记录保留在 `docs/V6_自然绑定说明.md`、`V7_自然绑定说明.md`、`V8_全参数绑定说明.md`；v12 基准与五套全量包的关系见 `docs/V12_完整结构交付说明.md` 与 `docs/服装模型标准同步说明.md`。
+- 以上结果来自 Live2D Cubism Core 离线加载与渲染验收（五套 `consistent=true`、13 表情、11 动作、引用零缺失），并已同步到本机 live 目录；未在仓库内附带 VTS 实机截图的新一轮验收。
+- 详细使用流程、OBS 开播与常见问题见 [`docs/云果Live2D使用教程.md`](../../docs/云果Live2D使用教程.md)（仓库路径 `models/yunguo/docs/云果Live2D使用教程.md`）与配套教程视频。
+- 角色二创 IP、AI 底图条款与 Live2D Cubism 商用许可仍需按项目授权台账核验。

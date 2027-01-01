@@ -132,6 +132,66 @@
 			"Name": "Arm R Wrist"
 		},
 		{
+			"Id": "ParamBrowLForm",
+			"GroupId": "",
+			"Name": "Brow L Form"
+		},
+		{
+			"Id": "ParamBrowRForm",
+			"GroupId": "",
+			"Name": "Brow R Form"
+		},
+		{
+			"Id": "ParamBrowLAngle",
+			"GroupId": "",
+			"Name": "Brow L Angle"
+		},
+		{
+			"Id": "ParamBrowRAngle",
+			"GroupId": "",
+			"Name": "Brow R Angle"
+		},
+		{
+			"Id": "ParamCheek",
+			"GroupId": "",
+			"Name": "Cheek"
+		},
+		{
+			"Id": "ParamHairSideL",
+			"GroupId": "",
+			"Name": "Hair Side L"
+		},
+		{
+			"Id": "ParamHairSideR",
+			"GroupId": "",
+			"Name": "Hair Side R"
+		},
+		{
+			"Id": "ParamBraidL",
+			"GroupId": "",
+			"Name": "Braid L"
+		},
+		{
+			"Id": "ParamBraidR",
+			"GroupId": "",
+			"Name": "Braid R"
+		},
+		{
+			"Id": "ParamTail",
+			"GroupId": "",
+			"Name": "Tail"
+		},
+		{
+			"Id": "ParamTailTip",
+			"GroupId": "",
+			"Name": "Tail Tip"
+		},
+		{
+			"Id": "ParamGourd",
+			"GroupId": "",
+			"Name": "Gourd Tassel"
+		},
+		{
 			"Id": "ParamBrowLX",
 			"GroupId": "",
 			"Name": "Brow L X"
@@ -266,6 +326,14 @@
 		{
 			"Id": "EyelidSkinR",
 			"Name": "eyelid-skin-r"
+		},
+		{
+			"Id": "EyeMaskL",
+			"Name": "eye-mask-l"
+		},
+		{
+			"Id": "EyeMaskR",
+			"Name": "eye-mask-r"
 		},
 		{
 			"Id": "EyewhiteL",
